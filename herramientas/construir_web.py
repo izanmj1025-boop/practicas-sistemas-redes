@@ -19,7 +19,7 @@ DOCS = RAIZ / "docs"
 CONFIG = {
     "sitio": "Prácticas comprobadas",
     "lema": "Redes y sistemas en español, con cada respuesta probada en máquina",
-    # Estos datos los rellena Izan antes de publicar (ver README, «Antes de publicar»)
+    # Datos que hay que rellenar antes de publicar la web
     "goatcounter": "",          # p. ej. "https://NOMBRE.goatcounter.com/count"
     "tally_tai": "",            # URL del formulario de lista de espera TAI
     "tally_fp": "",             # URL del formulario de lista de espera FP
