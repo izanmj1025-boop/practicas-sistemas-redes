@@ -25,6 +25,8 @@ CONFIG = {
     "tally_fp": "",             # URL del formulario de lista de espera FP
     "responsable": "[NOMBRE Y APELLIDOS DEL RESPONSABLE]",
     "email": "[EMAIL DE CONTACTO]",
+    "nif": "[NIF]",
+    "domicilio": "[DOMICILIO: CALLE, NÚMERO, CÓDIGO POSTAL Y LOCALIDAD]",
 }
 
 
@@ -190,7 +192,7 @@ def supuesto_paginas():
 def legales():
     pagina("privacidad/index.html", "Política de privacidad", "Política de privacidad.", f"""
 <h1>Política de privacidad</h1>
-<p><strong>Responsable:</strong> {CONFIG['responsable']}. Contacto: {CONFIG['email']}.</p>
+<p><strong>Responsable:</strong> {CONFIG['responsable']}, NIF {CONFIG['nif']}, {CONFIG['domicilio']}. Contacto: {CONFIG['email']}.</p>
 <p><strong>Qué datos y para qué.</strong> Solo si te apuntas a una lista de espera: tu email y tus respuestas al formulario. Se usan para avisarte cuando salga el pack y enviarte novedades de esta biblioteca de prácticas. Nada más.</p>
 <p><strong>Base legal.</strong> Tu consentimiento, que das marcando la casilla del formulario (art. 6.1.a del RGPD). Puedes retirarlo cuando quieras.</p>
 <p><strong>Quién más los trata.</strong> El formulario es de Tally BV (Bélgica, UE), que actúa como encargado del tratamiento. No se venden ni se ceden datos a terceros.</p>
@@ -200,7 +202,13 @@ def legales():
 """)
     pagina("aviso-legal/index.html", "Aviso legal", "Aviso legal.", f"""
 <h1>Aviso legal</h1>
-<p>Titular de la web: {CONFIG['responsable']}. Contacto: {CONFIG['email']}.</p>
+<p>En cumplimiento del artículo 10 de la Ley 34/2002 (LSSI):</p>
+<ul>
+<li>Titular: {CONFIG['responsable']}</li>
+<li>NIF: {CONFIG['nif']}</li>
+<li>Domicilio: {CONFIG['domicilio']}</li>
+<li>Email de contacto: {CONFIG['email']}</li>
+</ul>
 <p>El material es de elaboración propia. Los supuestos usan organismos y datos ficticios y no reproducen exámenes oficiales. Las marcas citadas pertenecen a sus dueños y se mencionan solo como referencia técnica.</p>
 <p>El contenido se ofrece con licencia CC BY-NC-SA 4.0 y los scripts con licencia MIT. Se revisa con cuidado, pero puede contener errores: si encuentras uno, escríbenos y se publicará en la fe de erratas.</p>
 """)
@@ -222,7 +230,7 @@ def main():
     shutil.copy(RAIZ / "herramientas" / "estilos.css", DOCS / "estilos.css")
     portada(); tai(); fp(); supuesto_paginas(); legales(); descargas()
     faltan = [k for k in ("goatcounter", "tally_tai", "tally_fp") if not CONFIG[k]]
-    faltan += [k for k in ("responsable", "email") if CONFIG[k].startswith("[")]
+    faltan += [k for k in ("responsable", "email", "nif", "domicilio") if CONFIG[k].startswith("[")]
     print("Web construida en docs/.", "PENDIENTE antes de publicar: " + ", ".join(faltan) if faltan else "Lista para publicar.")
 
 
