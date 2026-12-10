@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "$ python3 <<'EOF'\npila = []\nfor x in [\"E1\", \"E2\", \"E3\"]:\n    pila.append(x)\nprint(\"apilar E1, E2, E3 ->\", pila)\nprint(\"desapilar        ->\", pila.pop(), \"sale; queda\", pila)\npila.append(\"E4\")\nprint(\"apilar E4        ->\", pila)\nprint(\"desapilar dos    ->\", pila.pop(), \"y\", pila.pop(), \"salen; queda\", pila)\nprint(\"cima:\", pila[-1])\nEOF\napilar E1, E2, E3 -> ['E1', 'E2', 'E3']\ndesapilar        -> E3 sale; queda ['E1', 'E2']\napilar E4        -> ['E1', 'E2', 'E4']\ndesapilar dos    -> E4 y E2 salen; queda ['E1']\ncima: E1",
+ "fecha": "2026-12-10 19:49 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

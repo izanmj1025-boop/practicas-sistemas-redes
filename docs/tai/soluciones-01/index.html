@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soluciones del supuesto n.º 1 TAI con evidencias · Prácticas comprobadas</title>
+<meta name="description" content="Soluciones del supuesto práctico n.º 1 del TAI con la orden ejecutada y su salida real en cada respuesta.">
+<link rel="stylesheet" href="../../estilos.css">
+<!-- analítica pendiente: falta la URL de GoatCounter -->
+</head>
+<body>
+<header><a class="marca" href="../../">Prácticas comprobadas</a>
+<nav><a href="../../tai/">Opositores TAI</a><a href="../../fp/">SMR y ASIR</a></nav></header>
+<main>
+<h1>Supuesto práctico n.º 1 · TAI · Opción bloques II y IV: soluciones</h1>
+<p>Cada respuesta se ha comprobado ejecutando órdenes reales. Debajo de cada pregunta tienes las órdenes y su salida. La salida es real y no se ha editado; la orden se muestra simplificada cuando lleva rutas temporales u opciones del entorno de prueba. Donde una respuesta depende de una norma (RFC o IEEE), se cita.</p>
+<p>Entorno: Ubuntu 24.04 (contenedor con kernel 6.18). Las preguntas de VLAN y RAID se han probado en una máquina virtual con el kernel de Ubuntu 6.8, porque necesitan módulos que el contenedor no tiene.</p>
+<h2>Plantilla</h2>
+<table>
+<thead>
+<tr>
+<th>Pregunta</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Respuesta</td>
+<td>b</td>
+<td>d</td>
+<td>a</td>
+<td>c</td>
+<td>a</td>
+<td>b</td>
+<td>d</td>
+<td>c</td>
+<td>b</td>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Pregunta</th>
+<th>11</th>
+<th>12</th>
+<th>13</th>
+<th>14</th>
+<th>15</th>
+<th>16</th>
+<th>17</th>
+<th>18</th>
+<th>19</th>
+<th>20</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Respuesta</td>
+<td>c</td>
+<td>d</td>
+<td>a</td>
+<td>d</td>
+<td>b</td>
+<td>c</td>
+<td>c</td>
+<td>a</td>
+<td>d</td>
+<td>b</td>
+</tr>
+</tbody>
+</table>
+<p>Reserva: R1) b, R2) d, R3) a.</p>
+<p><strong>Cómo puntuarte:</strong> aciertos − errores / 3. Ejemplo: 14 aciertos, 4 errores y 2 en blanco dan 14 − 1,33 = 12,67 puntos netos de 20.</p>
+<h2>Pregunta 1. Respuesta correcta: b)</h2>
+<p><em>Bloque IV · TCP/IP y OSI (direccionamiento)</em></p>
+<p>La delegación de Sevilla quiere dividir su red 10.20.64.0/18 en subredes del mismo tamaño, cada una con capacidad para al menos 400 equipos. ¿Qué máscara permite obtener el mayor número de subredes cumpliendo ese requisito?</p>
+<p><strong>Por qué es la b).</strong> Hacen falta 9 bits de host, porque 2⁹ − 2 = 510 ≥ 400 y con 8 bits solo hay 254. El prefijo queda en 32 − 9 = /23, es decir, 255.255.254.0. Dentro de un /18 eso da 2⁽²³⁻¹⁸⁾ = 32 subredes.</p>
+<ul>
+<li><strong>a)</strong> 255.255.252.0: Es un /22: admite 1.022 equipos por subred, así que cumple, pero solo da 16 subredes. Desperdicia direcciones.</li>
+<li><strong>c)</strong> 255.255.255.0: Es un /24: solo admite 254 equipos por subred. No cumple el requisito de 400.</li>
+<li><strong>d)</strong> 255.255.248.0: Es un /21: cumple de sobra (2.046 equipos), pero solo da 8 subredes.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:47 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ python3 &lt;&lt;'EOF'
+import ipaddress
+red = ipaddress.ip_network(&quot;10.20.64.0/18&quot;)
+print(&quot;Prefijo  Máscara           Equipos/subred  Subredes&quot;)
+for p in range(21, 26):
+    m = ipaddress.ip_network(f&quot;0.0.0.0/{p}&quot;).netmask
+    print(f&quot;/{p}      {str(m):&lt;17} {2**(32-p)-2:&gt;14}  {2**(p-18):&gt;8}&quot;)
+validos = [p for p in range(18, 31) if 2**(32-p) - 2 &gt;= 400]
+mejor = max(validos)
+print(&quot;Prefijo más largo con al menos 400 equipos: /%d = %s&quot; % (mejor, ipaddress.ip_network(f&quot;0.0.0.0/{mejor}&quot;).netmask))
+EOF
+Prefijo  Máscara           Equipos/subred  Subredes
+/21      255.255.248.0               2046         8
+/22      255.255.252.0               1022        16
+/23      255.255.254.0                510        32
+/24      255.255.255.0                254        64
+/25      255.255.255.128              126       128
+Prefijo más largo con al menos 400 equipos: /23 = 255.255.254.0
+</code></pre>
+<h2>Pregunta 2. Respuesta correcta: d)</h2>
+<p><em>Bloque IV · TCP/IP y OSI (direccionamiento)</em></p>
+<p>Con la máscara de la pregunta anterior, y numerando las subredes desde 10.20.64.0, ¿cuál es la dirección de difusión (broadcast) de la tercera subred?</p>
+<p><strong>Por qué es la d).</strong> Cada /23 ocupa 2 valores del tercer octeto: 10.20.64.0, 10.20.66.0 y 10.20.68.0. La tercera es 10.20.68.0/23, que va de 10.20.68.0 a 10.20.69.255. La última dirección es la de difusión.</p>
+<ul>
+<li><strong>a)</strong> 10.20.68.255: Sería la difusión de un /24. En un /23 la subred 10.20.68.0 abarca también 10.20.69.x.</li>
+<li><strong>b)</strong> 10.20.70.255: Es la difusión de 10.20.70.0/24. Con /23, 10.20.70.255 ni siquiera es una difusión: es una dirección de equipo de la cuarta subred (10.20.70.0/23, que termina en 10.20.71.255).</li>
+<li><strong>c)</strong> 10.20.67.255: Es la difusión de la segunda subred (10.20.66.0/23).</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:47 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ python3 &lt;&lt;'EOF'
+import ipaddress
+subredes = list(ipaddress.ip_network(&quot;10.20.64.0/18&quot;).subnets(new_prefix=23))
+for i, s in enumerate(subredes[:4], 1):
+    print(f&quot;Subred {i}: {s.network_address}/23  difusión {s.broadcast_address}&quot;)
+EOF
+Subred 1: 10.20.64.0/23  difusión 10.20.65.255
+Subred 2: 10.20.66.0/23  difusión 10.20.67.255
+Subred 3: 10.20.68.0/23  difusión 10.20.69.255
+Subred 4: 10.20.70.0/23  difusión 10.20.71.255
+</code></pre>
+<h2>Pregunta 3. Respuesta correcta: a)</h2>
+<p><em>Bloque IV · Redes locales (dispositivos de interconexión, VLAN)</em></p>
+<p>Por los enlaces troncales entre switches viajan tramas de varias VLAN con la etiqueta IEEE 802.1Q. ¿Cuántos bytes añade esa etiqueta a cada trama y qué identificadores de VLAN se pueden asignar?</p>
+<p><strong>Por qué es la a).</strong> La etiqueta 802.1Q añade 4 bytes: 2 de TPID (0x8100) y 2 de TCI. Dentro del TCI, el VLAN ID ocupa 12 bits (4.096 valores), de los que el 0 y el 4095 están reservados. Quedan 4.094 VLAN asignables.</p>
+<ul>
+<li><strong>b)</strong> 2 bytes; los VLAN ID válidos van del 0 al 4095: La etiqueta tiene 4 bytes (2 de TPID y 2 de TCI). Además, los valores 0 y 4095 están reservados por la norma.</li>
+<li><strong>c)</strong> 4 bytes; los VLAN ID válidos van del 0 al 4095: Los 4 bytes son correctos, pero el 0 (solo prioridad) y el 4095 están reservados.</li>
+<li><strong>d)</strong> 8 bytes; los VLAN ID válidos van del 1 al 1024: Confunde la etiqueta con el doble etiquetado (802.1ad, Q-in-Q). El VLAN ID tiene 12 bits, no 10.</li>
+</ul>
+<p><strong>Norma:</strong> IEEE 802.1Q-2022, apartado 9.6 (VID 0 y FFF reservados).</p>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 20:11 UTC, kernel 6.8.0-155-generic):</p>
+<pre><code># Dos equipos unidos por un cable: 192.0.2.0/24 sin etiqueta y 198.51.100.0/24 en la VLAN 10
+
+b# tcpdump -e -n -c 2 -i eth0 'icmp[icmptype]==icmp-echo'   (mientras a hace ping a .2 sin VLAN y en la VLAN 10)
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+20:11:06.086485 72:9c:b4:42:57:6c &gt; da:7a:42:c6:71:98, ethertype IPv4 (0x0800), length 98: 192.0.2.1 &gt; 192.0.2.2: ICMP echo request, id 262, seq 1, length 64
+20:11:06.835826 72:9c:b4:42:57:6c &gt; da:7a:42:c6:71:98, ethertype 802.1Q (0x8100), length 102: vlan 10, p 0, ethertype IPv4 (0x0800), 198.51.100.1 &gt; 198.51.100.2: ICMP echo request, id 271, seq 1, length 64
+2 packets captured
+2 packets received by filter
+0 packets dropped by kernel
+
+a# ip link add link eth0 name eth0.4095 type vlan id 4095
+Error: 8021q: Invalid VLAN id.
+
+a# ip link add link eth0 name eth0.4094 type vlan id 4094 &amp;&amp; echo 'creada'
+creada
+
+a# ip link add link eth0 name eth0.0 type vlan id 0 &amp;&amp; echo 'creada'
+creada
+
+# Linux deja crear una interfaz con id 0: sirve para tramas con solo prioridad (priority-tagged), que la norma no cuenta como VLAN asignable. El 4095 lo rechaza el propio kernel.
+
+# Diferencia de longitud entre la trama etiquetada y la normal: 4 bytes
+</code></pre>
+<h2>Pregunta 4. Respuesta correcta: c)</h2>
+<p><em>Bloque IV · Administración de redes de área local</em></p>
+<p>Los PC de la VLAN de Registro (10.20.10.0/24) no reciben dirección del servidor DHCP de srv-exp, que está en la VLAN del CPD. En srv-exp ya existe un ámbito para 10.20.10.0/24. ¿Qué falta?</p>
+<p><strong>Por qué es la c).</strong> El cliente aún no tiene IP y pide por difusión, que no cruza el router. El agente de retransmisión escucha esa difusión en la VLAN de Registro, la reenvía por unidifusión a srv-exp e incluye su propia dirección (giaddr, 10.20.10.1). Por ella, el servidor sabe de qué ámbito dar la dirección.</p>
+<ul>
+<li><strong>a)</strong> Abrir el puerto 53/UDP en el cortafuegos de srv-exp: El 53 es DNS. DHCP usa los puertos 67 (servidor) y 68 (cliente) de UDP.</li>
+<li><strong>b)</strong> Cambiar la máscara de los PC a /16 para que su DHCPDISCOVER llegue al CPD: El DHCPDISCOVER se envía a 255.255.255.255, una difusión limitada que ningún router reenvía, sea cual sea la máscara.</li>
+<li><strong>d)</strong> Dar a los PC la puerta de enlace por DHCP en la opción 6: La opción 6 es la de servidores DNS (la puerta de enlace es la opción 3). Y el problema es que el DISCOVER ni siquiera llega al servidor.</li>
+</ul>
+<p><strong>Norma:</strong> RFC 2131 (apartados 3.1 y 4.1, giaddr) y RFC 1542 (agentes de retransmisión BOOTP/DHCP).</p>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 20:07 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code># pc (VLAN de Registro) --- rt (10.20.10.1 | 10.20.1.1) --- srv-exp (10.20.1.10)
+
+$ cat dhcpd.conf
+authoritative;
+default-lease-time 600;
+max-lease-time 7200;
+# Red del CPD, donde está srv-exp: se declara para que dhcpd escuche en ella
+subnet 10.20.1.0 netmask 255.255.255.0 { }
+# Ámbito de la VLAN de Registro
+subnet 10.20.10.0 netmask 255.255.255.0 {
+  range 10.20.10.100 10.20.10.150;
+  option routers 10.20.10.1;
+  option domain-name-servers 10.20.1.10;
+}
+
+pc# dhclient -4 -1 -v eth0     (sin agente de retransmisión; líneas DHCP)
+DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 3 (xid=0x36b18727)
+DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 4 (xid=0x36b18727)
+No DHCPOFFERS received.
+
+srv# (registro de dhcpd: peticiones recibidas)
+(ninguna)
+
+rt# dhcrelay -4 -d -id eth0 -iu eth1 10.20.1.10     (agente de retransmisión hacia srv-exp)
+
+pc# dhclient -4 -1 -v eth0     (con agente de retransmisión; líneas DHCP)
+DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 3 (xid=0xe7c07d44)
+DHCPOFFER of 10.20.10.100 from 10.20.10.1
+DHCPREQUEST for 10.20.10.100 on eth0 to 255.255.255.255 port 67 (xid=0x447dc0e7)
+DHCPACK of 10.20.10.100 from 10.20.10.1 (xid=0xe7c07d44)
+
+srv# (registro de dhcpd)
+DHCPDISCOVER from 1a:20:60:13:29:f4 via 10.20.10.1
+DHCPOFFER on 10.20.10.100 to 1a:20:60:13:29:f4 via 10.20.10.1
+DHCPREQUEST for 10.20.10.100 (10.20.1.10) from 1a:20:60:13:29:f4 via 10.20.10.1
+DHCPACK on 10.20.10.100 to 1a:20:60:13:29:f4 via 10.20.10.1
+DHCPDISCOVER from 1a:20:60:13:29:f4 via 10.20.10.1
+DHCPOFFER on 10.20.10.100 to 1a:20:60:13:29:f4 (vm) via 10.20.10.1
+
+# Si el xid del REQUEST aparece con los bytes al revés, es una rareza del registro de dhclient: la transacción es la misma.
+
+$ getent services bootps bootpc domain     (puertos de DHCP y de DNS)
+bootps                67/udp
+bootpc                68/udp
+domain                53/tcp
+</code></pre>
+<h2>Pregunta 5. Respuesta correcta: a)</h2>
+<p><em>Bloque IV · Internet: arquitectura de red (DNS)</em></p>
+<p>Un técnico ejecuta <code>dig -x 10.20.1.10 @10.20.1.10</code> y no obtiene ningún nombre. ¿Qué hay que añadir en BIND para que esa consulta devuelva srv-exp.iad.test?</p>
+<p><strong>Por qué es la a).</strong> La resolución inversa consulta el nombre 10.1.20.10.in-addr.arpa, que pertenece a la zona 1.20.10.in-addr.arpa. Ahí, un registro PTR asocia el «10» al nombre del equipo.</p>
+<ul>
+<li><strong>b)</strong> Un registro «10.20.1.10 IN CNAME srv-exp» en la zona iad.test: Un CNAME crea un alias de un nombre a otro nombre. No resuelve direcciones a nombres.</li>
+<li><strong>c)</strong> Un segundo registro «srv-exp IN A 10.20.1.10» en la zona iad.test: Los registros A resuelven nombre → dirección. La consulta inversa busca en otra rama del árbol DNS.</li>
+<li><strong>d)</strong> Una zona 10.1.20.10.in-addr.arpa con un registro A: Las zonas inversas se definen por octetos completos: para 10.20.1.x lo habitual es 1.20.10.in-addr.arpa. Y la resolución inversa usa registros PTR, no A.</li>
+</ul>
+<p><strong>Norma:</strong> RFC 1035, apartado 3.5.</p>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:48 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>dns# dig -x 10.20.1.10 @127.0.0.1     (solo con la zona iad.test)
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: REFUSED, id: 7607
+
+$ cat db.10.20.1
+$TTL 3600
+@    IN SOA ns1.iad.test. hostmaster.iad.test. ( 2026121001 3600 900 604800 300 )
+     IN NS  ns1.iad.test.
+10   IN PTR srv-exp.iad.test.
+25   IN PTR correo.iad.test.
+
+$ named-checkzone 1.20.10.in-addr.arpa db.10.20.1
+zone 1.20.10.in-addr.arpa/IN: loaded serial 2026121001
+OK
+
+dns# dig -x 10.20.1.10 @127.0.0.1 +noall +answer     (con la zona inversa)
+10.1.20.10.in-addr.arpa. 3600   IN  PTR srv-exp.iad.test.
+</code></pre>
+<h2>Pregunta 6. Respuesta correcta: b)</h2>
+<p><em>Bloque IV · Administración de servidores de correo electrónico</em></p>
+<p>En el extracto de la zona aparece «IN MX 10 correo.iad.test.». ¿Qué significa el número 10?</p>
+<p><strong>Por qué es la b).</strong> El campo numérico del MX es la preferencia. Un servidor que envía correo a @iad.test ordena los MX de menor a mayor y prueba primero el de valor más bajo.</p>
+<ul>
+<li><strong>a)</strong> Es el TTL del registro en minutos: El TTL, si se escribe, va antes del tipo (delante o detrás de IN). Si no se escribe, se aplica $TTL, aquí 3.600 segundos.</li>
+<li><strong>c)</strong> Es el peso para repartir la carga en proporción, como en los registros SRV: El peso proporcional existe en SRV (RFC 2782), no en MX.</li>
+<li><strong>d)</strong> Es el puerto TCP del servidor de correo: El MX no lleva puerto: SMTP entre servidores usa siempre el 25.</li>
+</ul>
+<p><strong>Norma:</strong> RFC 5321, apartado 5.1.</p>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 20:07 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>dns# dig MX iad.test @127.0.0.1 +noall +answer
+iad.test.       3600    IN  MX  10 correo.iad.test.
+
+# El DNS devuelve el número tal cual. Su significado lo fija el RFC 5321, apartado 5.1: los MX se ordenan
+# por preferencia y los de número más bajo son los preferidos.
+</code></pre>
+<h2>Pregunta 7. Respuesta correcta: d)</h2>
+<p><em>Bloque IV · Administración de servidores de correo electrónico</em></p>
+<p>Los empleados envían correo desde su cliente al servidor con autenticación y STARTTLS. ¿Qué puerto estándar usa ese servicio de envío (submission)?</p>
+<p><strong>Por qué es la d).</strong> El envío de mensajes desde el cliente (message submission) usa el puerto 587 con STARTTLS. El 465 es la variante con TLS implícito.</p>
+<ul>
+<li><strong>a)</strong> 25/TCP: Es el puerto de SMTP entre servidores (relay). Muchos operadores lo bloquean para clientes.</li>
+<li><strong>b)</strong> 993/TCP: Es IMAP sobre TLS: sirve para leer el buzón, no para enviar.</li>
+<li><strong>c)</strong> 110/TCP: Es POP3, también para leer el correo.</li>
+</ul>
+<p><strong>Norma:</strong> RFC 6409 (puerto 587) y RFC 8314 (465 con TLS implícito).</p>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:48 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ grep -E '^(smtp|submission|submissions|pop3|imaps)\s' /etc/services
+smtp        25/tcp      mail
+pop3        110/tcp     pop-3       # POP version 3
+submissions 465/tcp     ssmtp smtps urd # Submission over TLS [RFC8314]
+submission  587/tcp             # Submission [RFC4409]
+imaps       993/tcp             # IMAP over SSL
+
+# Norma: RFC 6409 (message submission, puerto 587) y RFC 8314 (465 con TLS implícito).
+</code></pre>
+<h2>Pregunta 8. Respuesta correcta: c)</h2>
+<p><em>Bloque IV · Administración del sistema operativo</em></p>
+<p>Tras arrancar BIND en srv-exp, ¿qué orden muestra los puertos TCP en escucha junto al proceso que los ha abierto?</p>
+<p><strong>Por qué es la c).</strong> En <code>ss</code>, -t significa TCP, -l solo los sockets en escucha, -n sin resolver nombres y -p el proceso propietario (requiere root).</p>
+<ul>
+<li><strong>a)</strong> <code>ss -ulnp</code>: Muestra los puertos UDP, no los TCP. BIND escucha en el 53 por los dos protocolos.</li>
+<li><strong>b)</strong> <code>ip -s link</code>: Muestra estadísticas de las interfaces (bytes y errores), no puertos.</li>
+<li><strong>d)</strong> <code>netstat -rn</code>: Muestra la tabla de rutas.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:48 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>dns# ss -tlnp
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                          
+LISTEN 0      5          127.0.0.1:953       0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=69))
+LISTEN 0      5          127.0.0.1:953       0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=67))
+LISTEN 0      5          127.0.0.1:953       0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=68))
+LISTEN 0      5          127.0.0.1:953       0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=70))
+LISTEN 0      10         127.0.0.1:53        0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=60))
+LISTEN 0      10         127.0.0.1:53        0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=61))
+LISTEN 0      10         127.0.0.1:53        0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=63))
+LISTEN 0      10         127.0.0.1:53        0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=59))
+
+dns# ss -ulnp
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                          
+UNCONN 0      0          127.0.0.1:53        0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=58))
+UNCONN 0      0          127.0.0.1:53        0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=57))
+UNCONN 0      0          127.0.0.1:53        0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=56))
+UNCONN 0      0          127.0.0.1:53        0.0.0.0:*    users:((&quot;named&quot;,pid=9212,fd=55))
+</code></pre>
+<h2>Pregunta 9. Respuesta correcta: b)</h2>
+<p><em>Bloque IV · Administración del sistema operativo (usuarios y permisos)</em></p>
+<p>El directorio compartido /srv/expedientes pertenece al grupo «expedientes». El propietario y el grupo deben poder leer, escribir y entrar; el resto no debe tener ningún permiso, y los ficheros nuevos deben pertenecer al grupo del directorio. ¿Qué orden lo consigue?</p>
+<p><strong>Por qué es la b).</strong> El primer dígito 2 activa el bit setgid. En un directorio hace que los ficheros creados dentro hereden su grupo. 770 da rwx al propietario y al grupo y nada al resto.</p>
+<ul>
+<li><strong>a)</strong> <code>chmod 0770 /srv/expedientes</code>: Da los permisos correctos, pero los ficheros nuevos tendrían el grupo principal de quien los crea.</li>
+<li><strong>c)</strong> <code>chmod 1770 /srv/expedientes</code>: El 1 es el bit sticky: impide borrar ficheros ajenos, pero no hace que los ficheros nuevos hereden el grupo.</li>
+<li><strong>d)</strong> <code>chmod 4770 /srv/expedientes</code>: El 4 es setuid, que Linux ignora en los directorios.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:48 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ chgrp expedientes exp-2770; chmod 2770 exp-2770; touch exp-2770/informe.txt; stat -c '%a %A %G  %n' ...
+2770 drwxrws--- expedientes  exp-2770
+644 -rw-r--r-- expedientes  exp-2770/informe.txt
+
+$ chgrp expedientes exp-0770; chmod 0770 exp-0770; touch exp-0770/informe.txt; stat -c '%a %A %G  %n' ...
+770 drwxrwx--- expedientes  exp-0770
+644 -rw-r--r-- root  exp-0770/informe.txt
+
+$ chgrp expedientes exp-1770; chmod 1770 exp-1770; touch exp-1770/informe.txt; stat -c '%a %A %G  %n' ...
+1770 drwxrwx--T expedientes  exp-1770
+644 -rw-r--r-- root  exp-1770/informe.txt
+
+$ chgrp expedientes exp-4770; chmod 4770 exp-4770; touch exp-4770/informe.txt; stat -c '%a %A %G  %n' ...
+4770 drwsrwx--- expedientes  exp-4770
+644 -rw-r--r-- root  exp-4770/informe.txt
+
+# Ejecutado como root (grupo principal root). Solo con 2770 el fichero nuevo hereda el grupo expedientes.
+</code></pre>
+<h2>Pregunta 10. Respuesta correcta: a)</h2>
+<p><em>Bloque IV · Administración del sistema operativo (usuarios y permisos)</em></p>
+<p>Un script de la aplicación se ejecuta con <code>umask 027</code>. ¿Qué permisos tendrá un fichero que cree con <code>touch</code>?</p>
+<p><strong>Por qué es la a).</strong> Los ficheros nuevos parten de 666 y la umask quita bits: 666 sin 027 da 640. Los directorios parten de 777 y quedarían en 750.</p>
+<ul>
+<li><strong>b)</strong> 750 (rwxr-x---): Son los permisos que tendría un directorio nuevo: los directorios parten de 777.</li>
+<li><strong>c)</strong> 027 (----w-rwx): La umask indica los permisos que se quitan, no los que se dan.</li>
+<li><strong>d)</strong> 644 (rw-r--r--): Es el resultado con la umask habitual 022.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:48 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ umask 027; touch fichero; mkdir carpeta; stat -c '%a %A  %n' fichero carpeta
+640 -rw-r-----  fichero
+750 drwxr-x---  carpeta
+</code></pre>
+<h2>Pregunta 11. Respuesta correcta: c)</h2>
+<p><em>Bloque IV · Administración del sistema operativo</em></p>
+<p>Hay que programar la copia de seguridad de la base de datos de lunes a viernes a las 23:30. ¿Qué línea hay que añadir con <code>crontab -e</code>?</p>
+<p><strong>Por qué es la c).</strong> El orden de los campos es minuto, hora, día del mes, mes y día de la semana. En el quinto, 1-5 son de lunes a viernes.</p>
+<ul>
+<li><strong>a)</strong> <code>23 30 * * 1-5 /usr/local/bin/copia.sh</code>: Invierte minuto y hora: la hora 30 no existe y cron rechaza la línea.</li>
+<li><strong>b)</strong> <code>30 23 1-5 * * /usr/local/bin/copia.sh</code>: 1-5 en el tercer campo son los días 1 a 5 de cada mes.</li>
+<li><strong>d)</strong> <code>30 23 * 1-5 * /usr/local/bin/copia.sh</code>: 1-5 en el cuarto campo son los meses de enero a mayo.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 20:07 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ python3 &lt;&lt;'EOF'
+from datetime import datetime
+from croniter import croniter
+dias = [&quot;lun&quot;, &quot;mar&quot;, &quot;mié&quot;, &quot;jue&quot;, &quot;vie&quot;, &quot;sáb&quot;, &quot;dom&quot;]
+inicio = datetime(2026, 12, 11, 0, 0)   # viernes
+for expr in [&quot;30 23 * * 1-5&quot;, &quot;23 30 * * 1-5&quot;, &quot;30 23 1-5 * *&quot;, &quot;30 23 * 1-5 *&quot;]:
+    try:
+        it = croniter(expr, inicio)
+        sig = [it.get_next(datetime) for _ in range(6)]
+        print(f&quot;{expr:&lt;15} -&gt;&quot;, &quot;, &quot;.join(f&quot;{dias[x.weekday()]} {x:%d-%m %H:%M}&quot; for x in sig))
+    except Exception as e:
+        print(f&quot;{expr:&lt;15} -&gt; ERROR: {e}&quot;)
+EOF
+30 23 * * 1-5   -&gt; vie 11-12 23:30, lun 14-12 23:30, mar 15-12 23:30, mié 16-12 23:30, jue 17-12 23:30, vie 18-12 23:30
+23 30 * * 1-5   -&gt; ERROR: [23 30 * * 1-5] is not acceptable, out of range
+30 23 1-5 * *   -&gt; vie 01-01 23:30, sáb 02-01 23:30, dom 03-01 23:30, lun 04-01 23:30, mar 05-01 23:30, lun 01-02 23:30
+30 23 * 1-5 *   -&gt; vie 01-01 23:30, sáb 02-01 23:30, dom 03-01 23:30, lun 04-01 23:30, mar 05-01 23:30, mié 06-01 23:30
+
+# croniter interpreta la sintaxis de cron. Las 6 próximas ejecuciones desde el viernes 11-12-2026.
+
+$ crontab -u copias  (instalar «23 30 * * 1-5 /usr/local/bin/copia.sh»)
+&quot;/tmp/tai/crontab0&quot;:0: bad hour
+errors in crontab file, can't install.
+
+$ crontab -u copias  (instalar «30 23 * * 1-5 /usr/local/bin/copia.sh»)
+30 23 * * 1-5 /usr/local/bin/copia.sh
+</code></pre>
+<h2>Pregunta 12. Respuesta correcta: d)</h2>
+<p><em>Bloque IV · Sistemas de almacenamiento y su virtualización</em></p>
+<p>¿Qué capacidad útil tendrá el RAID 5 de cuatro discos de 2 TB y cuántos discos pueden fallar a la vez sin perder datos?</p>
+<p><strong>Por qué es la d).</strong> RAID 5 reparte una paridad equivalente a un disco: capacidad = (n − 1) × tamaño = 3 × 2 TB = 6 TB. Con un disco caído el volumen sigue funcionando en modo degradado. Con dos, falla.</p>
+<ul>
+<li><strong>a)</strong> 8 TB; no tolera ningún fallo: Es un RAID 0: suma todos los discos y no tiene redundancia.</li>
+<li><strong>b)</strong> 4 TB; pueden fallar 2 discos: Son las cifras de un RAID 6 de cuatro discos (dos de paridad), no de un RAID 5.</li>
+<li><strong>c)</strong> 6 TB; pueden fallar 2 discos: La capacidad es la correcta, pero con una sola paridad el segundo fallo destruye el volumen.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 20:10 UTC, kernel 6.8.0-155-generic):</p>
+<pre><code># Cuatro discos simulados de 128 MiB (en lugar de 2 TB): la proporción es la misma
+
+$ mdadm --create /dev/md0 --level=5 --raid-devices=4 --assume-clean --run (4 discos)
+mdadm: array /dev/md0 started.
+
+$ mdadm --detail /dev/md0 | grep -E 'Raid Level|Array Size|Used Dev Size|Raid Devices|State :'
+        Raid Level : raid5
+        Array Size : 387072 (378.00 MiB 396.36 MB)
+     Used Dev Size : 129024 (126.00 MiB 132.12 MB)
+      Raid Devices : 4
+             State : clean
+
+$ # huella de 16 MiB de datos: el original y lo que se lee del RAID
+3cec70f6ea6d3567
+3cec70f6ea6d3567
+
+$ mdadm /dev/md0 --fail (disco 2); mdadm --detail; leer de nuevo los 16 MiB
+mdadm: set /dev/loop1 faulty in /dev/md0
+             State : clean, degraded 
+    Failed Devices : 1
+3cec70f6ea6d3567
+
+$ mdadm --stop /dev/md0; mdadm --assemble con 3 de los 4 discos; leer los 16 MiB
+mdadm: /dev/md0 has been started with 3 drives (out of 4).
+3cec70f6ea6d3567
+
+$ mdadm --stop /dev/md0; mdadm --assemble con 2 de los 4 discos
+mdadm: failed to RUN_ARRAY /dev/md0: Input/output error
+mdadm: Not enough devices to start the array.
+
+# Array Size = 387072 KiB = 3 × Used Dev Size (129024 KiB): (n − 1) discos útiles
+</code></pre>
+<h2>Pregunta 13. Respuesta correcta: a)</h2>
+<p><em>Bloque IV · Seguridad perimetral</em></p>
+<p>Un técnico de la delegación de Sevilla, con la IP 10.20.70.15, intenta conectarse por SSH a srv-exp. Con el cortafuegos del enunciado, ¿qué ocurre?</p>
+<p><strong>Por qué es la a).</strong> Las reglas se evalúan en orden y gana la primera que coincide. La 3 no coincide (otra /18) y la 4 coincide con todo el SSH restante: REJECT devuelve un error ICMP y el cliente ve «Connection refused» al momento.</p>
+<ul>
+<li><strong>b)</strong> Se acepta por la regla 3, porque su IP es de la red del organismo: La regla 3 solo admite 10.20.0.0/18 (de 10.20.0.0 a 10.20.63.255). Sevilla es 10.20.64.0/18.</li>
+<li><strong>c)</strong> Se descarta en silencio por la política DROP y el cliente espera hasta agotar el tiempo: Antes de llegar a la política se aplica la regla 4, que es REJECT y responde con un error.</li>
+<li><strong>d)</strong> Se acepta por la regla 2, que permite las conexiones ya establecidas: Una conexión nueva está en estado NEW, no ESTABLISHED.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:50 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>srv# iptables -P INPUT DROP
+srv# iptables -A INPUT -i lo -j ACCEPT
+srv# iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+srv# iptables -A INPUT -p tcp --dport 22 -s 10.20.0.0/18 -j ACCEPT
+srv# iptables -A INPUT -p tcp --dport 22 -j REJECT
+srv# iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+
+madrid# conectar a 10.20.1.10:22 desde 10.20.5.5 (Madrid)
+Conexión establecida
+tiempo: 0.00 s
+
+sevilla# conectar a 10.20.1.10:22 desde 10.20.70.15 (Sevilla)
+ConnectionRefusedError [Errno 111] Connection refused
+tiempo: 0.00 s
+
+srv# iptables -L INPUT -v -n --line-numbers
+Chain INPUT (policy DROP 0 packets, 0 bytes)
+num   pkts bytes target     prot opt in     out     source               destination         
+1        0     0 ACCEPT     0    --  lo     *       0.0.0.0/0            0.0.0.0/0           
+2        3   156 ACCEPT     0    --  *      *       0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+3        1    60 ACCEPT     6    --  *      *       10.20.0.0/18         0.0.0.0/0            tcp dpt:22
+4        1    60 REJECT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:22 reject-with icmp-port-unreachable
+5        0     0 ACCEPT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:443
+</code></pre>
+<h2>Pregunta 14. Respuesta correcta: d)</h2>
+<p><em>Bloque IV · Seguridad perimetral (NAT)</em></p>
+<p>Para que los equipos de Sevilla salgan a Internet con la IP pública del router de la delegación, que es dinámica, ¿qué regla se añade en ese router?</p>
+<p><strong>Por qué es la d).</strong> MASQUERADE es un SNAT que usa la dirección que tenga la interfaz de salida en cada momento, ideal con IP dinámica. Va en la cadena POSTROUTING de la tabla nat, justo antes de que el paquete salga por eth1.</p>
+<ul>
+<li><strong>a)</strong> <code>iptables -t nat -A PREROUTING -i eth1 -j MASQUERADE</code>: MASQUERADE cambia el origen y solo se admite en POSTROUTING. iptables rechaza la regla.</li>
+<li><strong>b)</strong> <code>iptables -A FORWARD -o eth1 -j MASQUERADE</code>: MASQUERADE solo existe en la tabla nat. En filter, iptables rechaza la regla.</li>
+<li><strong>c)</strong> <code>iptables -t nat -A POSTROUTING -o eth1 -j DNAT --to-destination 10.20.64.1</code>: DNAT cambia el destino y solo se admite en PREROUTING y OUTPUT.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:50 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>pc# pedir http://203.0.113.10/ (sin NAT)
+Fallo: &lt;urlopen error timed out&gt;
+
+rt# iptables -t nat -A PREROUTING -i eth1 -j MASQUERADE
+iptables v1.8.10 (nf_tables):  RULE_APPEND failed (Invalid argument): rule in chain PREROUTING
+
+rt# iptables -A FORWARD -o eth1 -j MASQUERADE
+iptables v1.8.10 (nf_tables):  RULE_APPEND failed (Invalid argument): rule in chain FORWARD
+
+rt# iptables -t nat -A POSTROUTING -o eth1 -j DNAT --to-destination 10.20.64.1
+iptables v1.8.10 (nf_tables):  RULE_APPEND failed (Invalid argument): rule in chain POSTROUTING
+
+rt# iptables -t nat -A POSTROUTING -o eth1 -j MASQUERADE
+regla aceptada
+
+pc# pedir http://203.0.113.10/ (con MASQUERADE)
+200 OK
+
+inet# (registro del servidor web: IP de origen que ve Internet)
+203.0.113.2 &quot;GET / HTTP/1.1&quot; 200 -
+</code></pre>
+<h2>Pregunta 15. Respuesta correcta: b)</h2>
+<p><em>Bloque II · Sistemas de gestión de bases de datos relacionales</em></p>
+<p>¿Qué consulta devuelve las unidades con más de 2 expedientes ABIERTOS y cuántos tiene cada una?</p>
+<p><strong>Por qué es la b).</strong> WHERE filtra filas antes de agrupar (solo las abiertas), GROUP BY agrupa por unidad y HAVING filtra los grupos por el resultado del agregado.</p>
+<ul>
+<li><strong>a)</strong> <code>SELECT id_unidad, COUNT(*) FROM expedientes WHERE estado = 'ABIERTO' AND COUNT(*) &gt; 2 GROUP BY id_unidad;</code>: Las funciones de agregado no se pueden usar en WHERE, que filtra filas antes de agrupar. Da error.</li>
+<li><strong>c)</strong> <code>SELECT id_unidad, COUNT(*) FROM expedientes GROUP BY id_unidad HAVING COUNT(*) &gt; 2;</code>: Funciona, pero cuenta también los expedientes cerrados, así que puede devolver unidades que no cumplen (con los datos de prueba, la unidad 2: 3 expedientes, solo 2 abiertos).</li>
+<li><strong>d)</strong> <code>SELECT id_unidad, COUNT(*) FROM expedientes GROUP BY id_unidad HAVING estado = 'ABIERTO' AND COUNT(*) &gt; 2;</code>: En HAVING solo se pueden usar columnas agrupadas o agregados. estado no lo es: da error.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 20:07 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ psql   (datos de prueba)
+DROP TABLE IF EXISTS expedientes; DROP TABLE IF EXISTS unidades;
+CREATE TABLE unidades (id_unidad INTEGER PRIMARY KEY, nombre VARCHAR(50));
+CREATE TABLE expedientes (id INTEGER PRIMARY KEY, id_unidad INTEGER REFERENCES unidades(id_unidad),
+                          estado VARCHAR(10), fecha_alta DATE);
+INSERT INTO unidades VALUES (1,'Registro'),(2,'Archivo'),(3,'Digitalización'),(4,'Préstamos');
+INSERT INTO expedientes VALUES
+ (1,1,'ABIERTO','2026-10-01'),(2,1,'ABIERTO','2026-10-02'),(3,1,'ABIERTO','2026-10-03'),(4,1,'CERRADO','2026-09-01'),
+ (5,2,'ABIERTO','2026-10-04'),(6,2,'ABIERTO','2026-10-05'),(7,2,'CERRADO','2026-09-02'),
+ (8,3,'ABIERTO','2026-10-06'),(9,3,'ABIERTO','2026-10-07'),(10,3,'ABIERTO','2026-10-08'),(11,3,'ABIERTO','2026-10-09'),
+ (12,3,'CERRADO','2026-09-03'),(13,3,'CERRADO','2026-09-04');
+
+tai=# SELECT id_unidad, COUNT(*) FROM expedientes WHERE estado = 'ABIERTO' GROUP BY id_unidad HAVING COUNT(*) &gt; 2 ORDER BY 1;
+ id_unidad | count 
+-----------+-------
+         1 |     3
+         3 |     4
+(2 rows)
+
+tai=# SELECT id_unidad, COUNT(*) FROM expedientes WHERE estado = 'ABIERTO' AND COUNT(*) &gt; 2 GROUP BY id_unidad ORDER BY 1;
+ERROR:  aggregate functions are not allowed in WHERE
+LINE 1: ...(*) FROM expedientes WHERE estado = 'ABIERTO' AND COUNT(*) &gt;...
+                                                             ^
+
+tai=# SELECT id_unidad, COUNT(*) FROM expedientes GROUP BY id_unidad HAVING COUNT(*) &gt; 2 ORDER BY 1;
+ id_unidad | count 
+-----------+-------
+         1 |     4
+         2 |     3
+         3 |     6
+(3 rows)
+
+tai=# SELECT id_unidad, COUNT(*) FROM expedientes GROUP BY id_unidad HAVING estado = 'ABIERTO' AND COUNT(*) &gt; 2 ORDER BY 1;
+ERROR:  column &quot;expedientes.estado&quot; must appear in the GROUP BY clause or be used in an aggregate function
+LINE 1: ...UNT(*) FROM expedientes GROUP BY id_unidad HAVING estado = '...
+                                                             ^
+
+# Se añade ORDER BY 1 a cada consulta solo para que la salida salga ordenada.
+</code></pre>
+<h2>Pregunta 16. Respuesta correcta: c)</h2>
+<p><em>Bloque II · Sistemas de gestión de bases de datos relacionales</em></p>
+<p>Se necesita un listado de todas las unidades con su número de expedientes, en el que Préstamos aparezca con 0. ¿Qué consulta lo obtiene?</p>
+<p><strong>Por qué es la c).</strong> LEFT JOIN conserva todas las filas de la tabla de la izquierda (unidades) aunque no tengan pareja. COUNT(e.id) no cuenta los nulos, así que Préstamos sale con 0.</p>
+<ul>
+<li><strong>a)</strong> <code>SELECT u.nombre, COUNT(e.id) FROM unidades u INNER JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre;</code>: INNER JOIN solo devuelve las unidades que tienen expedientes: Préstamos desaparece.</li>
+<li><strong>b)</strong> <code>SELECT u.nombre, COUNT(*) FROM unidades u LEFT JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre;</code>: Préstamos aparece, pero con 1: COUNT(*) cuenta la fila que genera el LEFT JOIN con nulos.</li>
+<li><strong>d)</strong> <code>SELECT u.nombre, COUNT(e.id) FROM unidades u RIGHT JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre;</code>: RIGHT JOIN conserva todos los expedientes, no todas las unidades: Préstamos desaparece.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 20:07 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ psql   (datos de prueba)
+DROP TABLE IF EXISTS expedientes; DROP TABLE IF EXISTS unidades;
+CREATE TABLE unidades (id_unidad INTEGER PRIMARY KEY, nombre VARCHAR(50));
+CREATE TABLE expedientes (id INTEGER PRIMARY KEY, id_unidad INTEGER REFERENCES unidades(id_unidad),
+                          estado VARCHAR(10), fecha_alta DATE);
+INSERT INTO unidades VALUES (1,'Registro'),(2,'Archivo'),(3,'Digitalización'),(4,'Préstamos');
+INSERT INTO expedientes VALUES
+ (1,1,'ABIERTO','2026-10-01'),(2,1,'ABIERTO','2026-10-02'),(3,1,'ABIERTO','2026-10-03'),(4,1,'CERRADO','2026-09-01'),
+ (5,2,'ABIERTO','2026-10-04'),(6,2,'ABIERTO','2026-10-05'),(7,2,'CERRADO','2026-09-02'),
+ (8,3,'ABIERTO','2026-10-06'),(9,3,'ABIERTO','2026-10-07'),(10,3,'ABIERTO','2026-10-08'),(11,3,'ABIERTO','2026-10-09'),
+ (12,3,'CERRADO','2026-09-03'),(13,3,'CERRADO','2026-09-04');
+
+tai=# SELECT u.nombre, COUNT(e.id) FROM unidades u LEFT JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre ORDER BY 1;
+     nombre     | count 
+----------------+-------
+ Archivo        |     3
+ Digitalización |     6
+ Préstamos      |     0
+ Registro       |     4
+(4 rows)
+
+tai=# SELECT u.nombre, COUNT(e.id) FROM unidades u INNER JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre ORDER BY 1;
+     nombre     | count 
+----------------+-------
+ Archivo        |     3
+ Digitalización |     6
+ Registro       |     4
+(3 rows)
+
+tai=# SELECT u.nombre, COUNT(*) FROM unidades u LEFT JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre ORDER BY 1;
+     nombre     | count 
+----------------+-------
+ Archivo        |     3
+ Digitalización |     6
+ Préstamos      |     1
+ Registro       |     4
+(4 rows)
+
+tai=# SELECT u.nombre, COUNT(e.id) FROM unidades u RIGHT JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre ORDER BY 1;
+     nombre     | count 
+----------------+-------
+ Archivo        |     3
+ Digitalización |     6
+ Registro       |     4
+(3 rows)
+
+# Se añade ORDER BY 1 a cada consulta solo para que la salida salga ordenada.
+</code></pre>
+<h2>Pregunta 17. Respuesta correcta: c)</h2>
+<p><em>Bloque II · Informática básica (representación de la información)</em></p>
+<p>La aplicación guarda los permisos de cada usuario como un valor hexadecimal. ¿Cuánto vale 0x1F4 en decimal?</p>
+<p><strong>Por qué es la c).</strong> 0x1F4 = 1·16² + 15·16¹ + 4·16⁰ = 256 + 240 + 4 = 500.</p>
+<ul>
+<li><strong>a)</strong> 484: Error típico de tomar F como 14: 1·256 + 14·16 + 4 = 484.</li>
+<li><strong>b)</strong> 420: Es 0x1A4.</li>
+<li><strong>d)</strong> 244: Es 0xF4: olvida el dígito de mayor peso, que vale 1·16² = 256.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:49 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ printf '%d\n' 0x1F4
+500
+
+$ python3 &lt;&lt;'EOF'
+print(int(&quot;1F4&quot;, 16), &quot;=&quot;, 1*16**2, &quot;+&quot;, 15*16, &quot;+&quot;, 4)
+EOF
+500 = 256 + 240 + 4
+</code></pre>
+<h2>Pregunta 18. Respuesta correcta: a)</h2>
+<p><em>Bloque II · Tipos abstractos y estructuras de datos</em></p>
+<p>La aplicación procesa los expedientes devueltos con una pila (LIFO). Se apilan E1, E2 y E3; se desapila un elemento; se apila E4, y se desapilan dos elementos. ¿Qué elemento queda en la cima?</p>
+<p><strong>Por qué es la a).</strong> Tras apilar: [E1, E2, E3]. Desapilar quita E3: [E1, E2]. Apilar E4: [E1, E2, E4]. Desapilar dos quita E4 y E2: queda [E1].</p>
+<ul>
+<li><strong>b)</strong> E2: E2 sale en el último desapilado: tras sacar E4, la cima es E2 y también se saca.</li>
+<li><strong>c)</strong> E4: E4 es el primero de los dos que se desapilan al final.</li>
+<li><strong>d)</strong> La pila queda vacía: Se apilan 4 elementos y se desapilan 3: queda uno.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:49 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ python3 &lt;&lt;'EOF'
+pila = []
+for x in [&quot;E1&quot;, &quot;E2&quot;, &quot;E3&quot;]:
+    pila.append(x)
+print(&quot;apilar E1, E2, E3 -&gt;&quot;, pila)
+print(&quot;desapilar        -&gt;&quot;, pila.pop(), &quot;sale; queda&quot;, pila)
+pila.append(&quot;E4&quot;)
+print(&quot;apilar E4        -&gt;&quot;, pila)
+print(&quot;desapilar dos    -&gt;&quot;, pila.pop(), &quot;y&quot;, pila.pop(), &quot;salen; queda&quot;, pila)
+print(&quot;cima:&quot;, pila[-1])
+EOF
+apilar E1, E2, E3 -&gt; ['E1', 'E2', 'E3']
+desapilar        -&gt; E3 sale; queda ['E1', 'E2']
+apilar E4        -&gt; ['E1', 'E2', 'E4']
+desapilar dos    -&gt; E4 y E2 salen; queda ['E1']
+cima: E1
+</code></pre>
+<h2>Pregunta 19. Respuesta correcta: d)</h2>
+<p><em>Bloque II · Sistemas operativos (gestión de procesos)</em></p>
+<p>Un proceso de la aplicación espera a leer de una tubería (pipe) en la que todavía no ha escrito nadie. ¿Cómo lo verá el administrador en la columna STAT de <code>ps</code>?</p>
+<p><strong>Por qué es la d).</strong> Mientras espera una E/S, el sistema operativo saca el proceso de la CPU y lo pasa a bloqueado. Linux lo muestra como S (sueño interrumpible) y la columna WCHAN indica en qué función del kernel espera.</p>
+<ul>
+<li><strong>a)</strong> R: en ejecución o listo para ejecutarse: Un proceso que espera datos no compite por la CPU: no está listo.</li>
+<li><strong>b)</strong> Z: zombi: Un zombi es un proceso que ya terminó y cuyo padre no ha recogido su estado.</li>
+<li><strong>c)</strong> T: detenido: T aparece cuando se para con una señal (SIGSTOP o Ctrl+Z), no al esperar datos.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:49 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ mkfifo tuberia; sleep 30 &gt; tuberia &amp;   # alguien la abre para escribir, pero no escribe
+$ cat tuberia &amp;                          # el lector espera datos
+$ ps -o pid,stat,wchan:16,cmd -p &lt;pid de cat&gt;
+  PID STAT WCHAN            CMD
+ 9527 S    anon_pipe_read   cat /tmp/tai/estado/tuberia
+
+# S = sueño interrumpible (bloqueado). WCHAN: la función del kernel en la que espera.
+</code></pre>
+<h2>Pregunta 20. Respuesta correcta: b)</h2>
+<p><em>Bloque II · Fundamentos de inteligencia artificial</em></p>
+<p>Un modelo marca expedientes como urgentes. En una prueba marcó 60 como urgentes, de los que 45 lo eran (VP = 45, FP = 15), y se le escaparon 5 urgentes (FN = 5). ¿Cuál es su precisión?</p>
+<p><strong>Por qué es la b).</strong> Precisión = VP / (VP + FP) = 45 / 60 = 0,75: de lo que el modelo marca como urgente, cuánto lo es de verdad.</p>
+<ul>
+<li><strong>a)</strong> 0,90: Es la sensibilidad (recall): VP / (VP + FN) = 45 / 50.</li>
+<li><strong>c)</strong> 0,82: Es la F1, la media armónica de precisión y sensibilidad.</li>
+<li><strong>d)</strong> 0,25: Es la proporción de falsos positivos entre los marcados: 15 / 60.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 19:49 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ python3 &lt;&lt;'EOF'
+from sklearn.metrics import precision_score, recall_score, f1_score
+# 1 = urgente. VP = 45, FP = 15, FN = 5 y, por ejemplo, 935 verdaderos negativos
+real = [1]*45 + [0]*15 + [1]*5 + [0]*935
+pred = [1]*45 + [1]*15 + [0]*5 + [0]*935
+print(&quot;precisión     =&quot;, round(precision_score(real, pred), 4))
+print(&quot;sensibilidad  =&quot;, round(recall_score(real, pred), 4))
+print(&quot;F1            =&quot;, round(f1_score(real, pred), 4))
+EOF
+precisión     = 0.75
+sensibilidad  = 0.9
+F1            = 0.8182
+</code></pre>
+<h2>Pregunta R1. Respuesta correcta: b)</h2>
+<p><em>Bloque IV · Administración del sistema operativo</em></p>
+<p>Para parar de forma ordenada el proceso de la aplicación, el administrador ejecuta <code>kill</code> seguido del PID, sin indicar señal. ¿Qué señal recibe el proceso?</p>
+<p><strong>Por qué es la b).</strong> Sin opciones, <code>kill</code> envía SIGTERM (15). El proceso puede capturarla para cerrar ficheros y conexiones antes de salir, a diferencia de SIGKILL.</p>
+<ul>
+<li><strong>a)</strong> SIGKILL (9), que el proceso no puede capturar ni ignorar: SIGKILL hay que pedirla expresamente con <code>kill -9</code> o <code>kill -KILL</code>.</li>
+<li><strong>c)</strong> SIGHUP (1), que suele usarse para recargar la configuración: SIGHUP se envía con <code>kill -HUP</code>. No es la señal por defecto.</li>
+<li><strong>d)</strong> SIGSTOP (19), que detiene el proceso hasta recibir SIGCONT: SIGSTOP pausa el proceso, no lo termina, y hay que pedirla expresamente.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 20:07 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ (proceso de prueba que informa de la señal que recibe) &amp; ; kill &lt;PID&gt; ; kill -l 15
+recibida la señal 15 SIGTERM
+TERM
+</code></pre>
+<h2>Pregunta R2. Respuesta correcta: d)</h2>
+<p><em>Bloque IV · Seguridad de los sistemas de información (integridad)</em></p>
+<p>Para comprobar la integridad de la ISO de Ubuntu Server descargada para srv-exp se compara su resumen SHA-256 con el publicado. ¿Cuántos caracteres hexadecimales tiene ese resumen?</p>
+<p><strong>Por qué es la d).</strong> SHA-256 produce 256 bits. Cada carácter hexadecimal representa 4 bits: 256 / 4 = 64 caracteres.</p>
+<ul>
+<li><strong>a)</strong> 32: Es la longitud de un resumen MD5 (128 bits).</li>
+<li><strong>b)</strong> 40: Es la longitud de un resumen SHA-1 (160 bits).</li>
+<li><strong>c)</strong> Depende del tamaño del fichero: Una función resumen da siempre la misma longitud, sea cual sea la entrada.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 20:07 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>$ contar los caracteres del resumen de un fichero de 1 byte y de otro de 100 MB
+sha256sum  pequeno  64 caracteres
+sha1sum    pequeno  40 caracteres
+md5sum     pequeno  32 caracteres
+sha256sum  grande   64 caracteres
+sha1sum    grande   40 caracteres
+md5sum     grande   32 caracteres
+</code></pre>
+<h2>Pregunta R3. Respuesta correcta: a)</h2>
+<p><em>Bloque IV · Redes locales (dispositivos de interconexión)</em></p>
+<p>El switch de la sede decide por qué puerto reenviar cada trama consultando una tabla que aprende de las tramas que recibe. ¿Qué guarda esa tabla y en qué capa del modelo OSI trabaja el switch?</p>
+<p><strong>Por qué es la a).</strong> Un switch aprende la MAC de origen de cada trama y el puerto por el que ha llegado, y reenvía por la MAC de destino. Es un dispositivo de capa 2. Linux muestra esa tabla con <code>bridge fdb show</code>.</p>
+<ul>
+<li><strong>b)</strong> Direcciones IP asociadas a puertos; capa 3 (red): Eso describiría un router o un switch de capa 3 enrutando. Un switch conmuta por MAC.</li>
+<li><strong>c)</strong> Direcciones MAC asociadas a direcciones IP; capa 2: Esa asociación es la caché ARP de los equipos, no la tabla del switch.</li>
+<li><strong>d)</strong> Números de puerto TCP asociados a procesos; capa 4 (transporte): Eso es lo que muestra <code>ss</code> en un equipo, no una tabla de conmutación.</li>
+</ul>
+<p><strong>Comprobación en máquina</strong> (2026-12-10 20:07 UTC, kernel 6.18.44-fc-v1478):</p>
+<pre><code>pc1# ip -br link show eth0
+eth0@if276       UP             ba:c3:53:29:a4:52 &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt;
+
+pc2# ip -br link show eth0
+eth0@if278       UP             0e:00:eb:f3:4e:69 &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt;
+
+sw# bridge fdb show br br0 | grep -v permanent     (MAC aprendidas por el switch)
+ba:c3:53:29:a4:52 dev p1 master br0 
+0e:00:eb:f3:4e:69 dev p2 master br0
+</code></pre>
+<hr />
+<p><em>Supuesto original de elaboración propia. El organismo y los datos son ficticios. No es un examen oficial ni reproduce preguntas de exámenes del INAP. Licencia CC BY-NC-SA 4.0: puedes usarlo y compartirlo citando la fuente, sin fines comerciales.</em></p>
+</main>
+<footer>
+<p>Material original de elaboración propia. No es material oficial del INAP ni de ningún fabricante, y no promete aprobar nada.
+Contenido con licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>.</p>
+<p><a href="../../aviso-legal/">Aviso legal</a> · <a href="../../privacidad/">Privacidad</a> · Esta web no usa cookies.</p>
+</footer>
+</body>
+</html>

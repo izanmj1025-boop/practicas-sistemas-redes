@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "$ chgrp expedientes exp-2770; chmod 2770 exp-2770; touch exp-2770/informe.txt; stat -c '%a %A %G  %n' ...\n2770 drwxrws--- expedientes  exp-2770\n644 -rw-r--r-- expedientes  exp-2770/informe.txt\n\n$ chgrp expedientes exp-0770; chmod 0770 exp-0770; touch exp-0770/informe.txt; stat -c '%a %A %G  %n' ...\n770 drwxrwx--- expedientes  exp-0770\n644 -rw-r--r-- root  exp-0770/informe.txt\n\n$ chgrp expedientes exp-1770; chmod 1770 exp-1770; touch exp-1770/informe.txt; stat -c '%a %A %G  %n' ...\n1770 drwxrwx--T expedientes  exp-1770\n644 -rw-r--r-- root  exp-1770/informe.txt\n\n$ chgrp expedientes exp-4770; chmod 4770 exp-4770; touch exp-4770/informe.txt; stat -c '%a %A %G  %n' ...\n4770 drwsrwx--- expedientes  exp-4770\n644 -rw-r--r-- root  exp-4770/informe.txt\n\n# Ejecutado como root (grupo principal root). Solo con 2770 el fichero nuevo hereda el grupo expedientes.",
+ "fecha": "2026-12-10 19:48 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

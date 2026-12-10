@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supuesto práctico TAI bloques II y IV resuelto · Prácticas comprobadas</title>
+<meta name="description" content="Supuesto práctico del TAI (bloques II y IV) gratis, con cada respuesta comprobada ejecutando órdenes reales.">
+<link rel="stylesheet" href="../estilos.css">
+<!-- analítica pendiente: falta la URL de GoatCounter -->
+</head>
+<body>
+<header><a class="marca" href="../">Prácticas comprobadas</a>
+<nav><a href="../tai/">Opositores TAI</a><a href="../fp/">SMR y ASIR</a></nav></header>
+<main>
+
+<h1>Supuesto práctico del TAI, bloques II y IV, comprobado en máquina</h1>
+<p class="entradilla">20 preguntas y 3 de reserva sobre redes, Linux, DNS, DHCP, cortafuegos, RAID y SQL. En cada solución ves <strong>la orden que se ejecutó y lo que respondió la máquina</strong>, no solo la letra.</p>
+<div class="ejemplo">
+<p class="etiqueta">Así es cada solución (pregunta 13, cortafuegos)</p>
+<p>Un técnico de Sevilla (10.20.70.15) intenta entrar por SSH a un servidor cuyo cortafuegos solo admite SSH desde 10.20.0.0/18. ¿Qué ocurre?</p>
+<pre>madrid# conectar a 10.20.1.10:22 desde 10.20.5.5 (Madrid)
+Conexión establecida
+tiempo: 0.00 s
+
+sevilla# conectar a 10.20.1.10:22 desde 10.20.70.15 (Sevilla)
+ConnectionRefusedError [Errno 111] Connection refused
+tiempo: 0.00 s
+
+srv# iptables -L INPUT -v -n --line-numbers   (fragmento)
+num   pkts bytes target     prot opt in     out     source               destination
+3        1    60 ACCEPT     6    --  *      *       10.20.0.0/18         0.0.0.0/0            tcp dpt:22
+4        1    60 REJECT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:22 reject-with icmp-port-unreachable</pre>
+<p>Salida real, sin editar salvo el recorte. El rechazo es inmediato y el contador de la regla 4 (REJECT) sube a 1: lo dice la máquina, no el autor.</p>
+</div>
+<p><a class="boton" href="supuesto-01/" data-goatcounter-click="ver-supuesto">Hacer el supuesto gratis</a>
+<a class="boton secundario" href="soluciones-01/">Ver soluciones</a></p>
+
+<section class="oferta">
+<h2>Pack de 10 supuestos de los bloques II y IV</h2>
+<ul>
+<li>10 supuestos como este: 200 preguntas más las de reserva.</li>
+<li>Cada respuesta comprobada ejecutando órdenes reales, con la salida a la vista.</li>
+<li>Explicación de por qué fallan las otras tres opciones.</li>
+<li>Canal de dudas y fe de erratas pública.</li>
+</ul>
+<p class="precio">19 €</p>
+<p><a class="boton" href="lista/" data-goatcounter-click="lo-quiero-tai">Lo quiero</a></p>
+</section>
+
+</main>
+<footer>
+<p>Material original de elaboración propia. No es material oficial del INAP ni de ningún fabricante, y no promete aprobar nada.
+Contenido con licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>.</p>
+<p><a href="../aviso-legal/">Aviso legal</a> · <a href="../privacidad/">Privacidad</a> · Esta web no usa cookies.</p>
+</footer>
+</body>
+</html>

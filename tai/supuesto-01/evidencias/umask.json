@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "$ umask 027; touch fichero; mkdir carpeta; stat -c '%a %A  %n' fichero carpeta\n640 -rw-r-----  fichero\n750 drwxr-x---  carpeta",
+ "fecha": "2026-12-10 19:48 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

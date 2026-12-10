@@ -1,0 +1,60 @@
+/* Estilos de la web: una sola hoja, sin dependencias externas ni fuentes remotas. */
+:root {
+  --texto: #1d232a; --suave: #56606b; --fondo: #ffffff; --panel: #f4f6f8;
+  --borde: #d9dee3; --acento: #0b5cad; --acento-osc: #084785; --ok: #17723a;
+  --aviso: #8a5a00; --aviso-fondo: #fff6e0;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  color: var(--texto); background: var(--fondo); }
+header, main, footer { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+header { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: baseline;
+  padding-top: 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--borde); }
+header .marca { font-weight: 700; color: var(--texto); text-decoration: none; margin-right: auto; }
+header nav a { margin-left: 1rem; }
+main { padding-top: 1.5rem; padding-bottom: 2.5rem; }
+footer { border-top: 1px solid var(--borde); padding-top: 1rem; padding-bottom: 2rem;
+  font-size: .85rem; color: var(--suave); }
+footer a { color: var(--suave); }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .25rem 0 1rem; }
+h2 { font-size: 1.3rem; margin: 2rem 0 .75rem; }
+h3 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+a { color: var(--acento); }
+a:hover { color: var(--acento-osc); }
+.entradilla { font-size: 1.1rem; color: var(--suave); }
+code { font: .9em/1.4 ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Consolas, monospace;
+  background: var(--panel); padding: .1em .3em; border-radius: 4px; }
+pre { background: #161b22; color: #e6edf3; padding: .9rem 1rem; border-radius: 8px;
+  overflow-x: auto; font-size: .85rem; line-height: 1.45; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .95rem; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--borde); padding: .4rem .6rem; text-align: left; vertical-align: top; }
+th { background: var(--panel); }
+blockquote { margin: 1rem 0; padding: .5rem 1rem; border-left: 4px solid var(--borde); color: var(--suave); }
+.puertas { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1.5rem 0; }
+@media (min-width: 640px) { .puertas { grid-template-columns: 1fr 1fr; } }
+.puerta { display: block; padding: 1.1rem 1.25rem; border: 1px solid var(--borde); border-radius: 10px;
+  color: var(--texto); text-decoration: none; background: var(--panel); }
+.puerta:hover { border-color: var(--acento); }
+.puerta h2 { margin: 0 0 .4rem; color: var(--acento); font-size: 1.2rem; }
+.puerta p { margin: 0; color: var(--suave); }
+.ejemplo { border: 1px solid var(--borde); border-radius: 10px; padding: .75rem 1rem; margin: 1.25rem 0; }
+.ejemplo .etiqueta { margin: 0 0 .5rem; font-size: .85rem; font-weight: 600; color: var(--ok);
+  text-transform: uppercase; letter-spacing: .03em; }
+.boton { display: inline-block; padding: .65rem 1.2rem; border-radius: 8px; background: var(--acento);
+  color: #fff; text-decoration: none; font-weight: 600; margin: .25rem .5rem .25rem 0; }
+.boton:hover { background: var(--acento-osc); color: #fff; }
+.boton.secundario { background: transparent; color: var(--acento); border: 2px solid var(--acento); }
+.oferta { margin: 2.5rem 0 1rem; padding: 1.25rem; border: 2px solid var(--acento); border-radius: 12px; }
+.oferta h2 { margin-top: 0; }
+.precio { font-size: 2rem; font-weight: 700; margin: .5rem 0; }
+.aviso { background: var(--aviso-fondo); color: var(--aviso); padding: .6rem .9rem; border-radius: 8px; }
+.nota { font-size: .9rem; color: var(--suave); }
+@media (prefers-color-scheme: dark) {
+  :root { --texto: #e6edf3; --suave: #9aa6b2; --fondo: #0d1117; --panel: #161b22; --borde: #30363d;
+    --acento: #4c9be8; --acento-osc: #79b4ee; --ok: #4fc06e; --aviso: #f0c062; --aviso-fondo: #2b2310; }
+  pre { background: #010409; }
+}
+/* En el móvil, los ejemplos de la portada se parten en líneas para que se lea la salida entera. */
+@media (max-width: 640px) { .ejemplo pre, .ejemplo-fp { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; } }

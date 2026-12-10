@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "$ (proceso de prueba que informa de la señal que recibe) & ; kill <PID> ; kill -l 15\nrecibida la señal 15 SIGTERM\nTERM",
+ "fecha": "2026-12-10 20:07 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

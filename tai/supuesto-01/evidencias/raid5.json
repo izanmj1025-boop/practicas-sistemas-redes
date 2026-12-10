@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "# Cuatro discos simulados de 128 MiB (en lugar de 2 TB): la proporción es la misma\n\n$ mdadm --create /dev/md0 --level=5 --raid-devices=4 --assume-clean --run (4 discos)\nmdadm: array /dev/md0 started.\n\n$ mdadm --detail /dev/md0 | grep -E 'Raid Level|Array Size|Used Dev Size|Raid Devices|State :'\n        Raid Level : raid5\n        Array Size : 387072 (378.00 MiB 396.36 MB)\n     Used Dev Size : 129024 (126.00 MiB 132.12 MB)\n      Raid Devices : 4\n             State : clean\n\n$ # huella de 16 MiB de datos: el original y lo que se lee del RAID\n3cec70f6ea6d3567\n3cec70f6ea6d3567\n\n$ mdadm /dev/md0 --fail (disco 2); mdadm --detail; leer de nuevo los 16 MiB\nmdadm: set /dev/loop1 faulty in /dev/md0\n             State : clean, degraded \n    Failed Devices : 1\n3cec70f6ea6d3567\n\n$ mdadm --stop /dev/md0; mdadm --assemble con 3 de los 4 discos; leer los 16 MiB\nmdadm: /dev/md0 has been started with 3 drives (out of 4).\n3cec70f6ea6d3567\n\n$ mdadm --stop /dev/md0; mdadm --assemble con 2 de los 4 discos\nmdadm: failed to RUN_ARRAY /dev/md0: Input/output error\nmdadm: Not enough devices to start the array.\n\n# Array Size = 387072 KiB = 3 × Used Dev Size (129024 KiB): (n − 1) discos útiles",
+ "fecha": "2026-12-10 20:10 UTC",
+ "kernel": "6.8.0-155-generic"
+}

@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "$ mkfifo tuberia; sleep 30 > tuberia &   # alguien la abre para escribir, pero no escribe\n$ cat tuberia &                          # el lector espera datos\n$ ps -o pid,stat,wchan:16,cmd -p <pid de cat>\n  PID STAT WCHAN            CMD\n 9527 S    anon_pipe_read   cat /tmp/tai/estado/tuberia\n\n# S = sueño interrumpible (bloqueado). WCHAN: la función del kernel en la que espera.",
+ "fecha": "2026-12-10 19:49 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

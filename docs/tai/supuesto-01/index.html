@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supuesto práctico n.º 1 TAI (bloques II y IV) · Prácticas comprobadas</title>
+<meta name="description" content="Enunciado y 20 preguntas del supuesto práctico n.º 1 del TAI, bloques II y IV.">
+<link rel="stylesheet" href="../../estilos.css">
+<!-- analítica pendiente: falta la URL de GoatCounter -->
+</head>
+<body>
+<header><a class="marca" href="../../">Prácticas comprobadas</a>
+<nav><a href="../../tai/">Opositores TAI</a><a href="../../fp/">SMR y ASIR</a></nav></header>
+<main>
+<h1>Supuesto práctico n.º 1 · TAI · Opción bloques II y IV</h1>
+<p><strong>Instrucciones.</strong> 20 preguntas con cuatro respuestas, de las que solo una es correcta. Como en el examen, cada respuesta errónea resta un tercio de una correcta y las preguntas en blanco no puntúan. Tiempo orientativo: 40 minutos. Al final hay 3 preguntas de reserva, que en el examen solo cuentan si se anula alguna de las 20.</p>
+<p>Las soluciones, con la explicación de cada opción y <strong>la orden ejecutada y su salida real</strong> que demuestran la respuesta, están en <a href="../soluciones-01/">la página de soluciones</a>.</p>
+<h2>Enunciado</h2>
+<p>El <strong>Instituto de Archivos Digitales (IAD)</strong> es un organismo ficticio con sede central en Madrid y una delegación en Sevilla. Usted se incorpora como Técnico Auxiliar de Informática a su unidad de Sistemas y Comunicaciones.</p>
+<p><strong>Red.</strong> El IAD usa el rango privado 10.20.0.0/16. La sede central usa 10.20.0.0/18 y la delegación de Sevilla, 10.20.64.0/18. Los switches de cada sede se unen con enlaces troncales IEEE 802.1Q y cada departamento tiene su propia VLAN. Las dos sedes están unidas por una línea dedicada, sin NAT entre ellas: los equipos de Sevilla llegan a los de Madrid con su dirección privada. El router de Sevilla sale a Internet por su interfaz <code>eth1</code>, que recibe una dirección IP pública dinámica del operador.</p>
+<p><strong>Servidor srv-exp.</strong> En el CPD de Madrid hay un servidor Ubuntu Server 24.04 llamado <code>srv-exp</code> (10.20.1.10) que aloja:</p>
+<ul>
+<li>la aplicación de expedientes y su base de datos PostgreSQL;</li>
+<li>el DNS interno (BIND 9), autoritativo para la zona <code>iad.test</code>;</li>
+<li>el servidor DHCP (isc-dhcp-server) de las VLAN de usuarios.</li>
+</ul>
+<p>El correo lo gestiona <code>correo.iad.test</code> (10.20.1.25). Los empleados envían correo desde su cliente con autenticación y STARTTLS.</p>
+<p><strong>Extracto del fichero de zona <code>db.iad.test</code>:</strong></p>
+<pre><code>$TTL 3600
+@            IN SOA   ns1.iad.test. hostmaster.iad.test. (
+                      2026121001 3600 900 604800 300 )
+             IN NS    ns1.iad.test.
+             IN MX    10 correo.iad.test.
+ns1          IN A     10.20.1.10
+srv-exp      IN A     10.20.1.10
+correo       IN A     10.20.1.25
+expedientes  IN CNAME srv-exp.iad.test.
+</code></pre>
+<p><strong>Cortafuegos de srv-exp</strong> (iptables, cadena INPUT, política por defecto DROP). Reglas en este orden:</p>
+<pre><code>1  -A INPUT -i lo -j ACCEPT
+2  -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+3  -A INPUT -p tcp --dport 22 -s 10.20.0.0/18 -j ACCEPT
+4  -A INPUT -p tcp --dport 22 -j REJECT
+5  -A INPUT -p tcp --dport 443 -j ACCEPT
+</code></pre>
+<p><strong>Base de datos.</strong> La aplicación usa estas dos tablas:</p>
+<pre><code>unidades    (id_unidad INTEGER PRIMARY KEY, nombre VARCHAR(50))
+expedientes (id INTEGER PRIMARY KEY,
+             id_unidad INTEGER REFERENCES unidades(id_unidad),
+             estado VARCHAR(10),          -- 'ABIERTO' o 'CERRADO'
+             fecha_alta DATE)
+</code></pre>
+<p>Hay cuatro unidades: Registro (1), Archivo (2), Digitalización (3) y Préstamos (4). Préstamos todavía no tiene ningún expediente.</p>
+<p><strong>Almacenamiento.</strong> Para los documentos digitalizados se va a añadir a srv-exp un RAID 5 por software con cuatro discos de 2 TB.</p>
+<h2>Preguntas</h2>
+<p><strong>1.</strong> La delegación de Sevilla quiere dividir su red 10.20.64.0/18 en subredes del mismo tamaño, cada una con capacidad para al menos 400 equipos. ¿Qué máscara permite obtener el mayor número de subredes cumpliendo ese requisito?</p>
+<ul>
+<li>a) 255.255.252.0</li>
+<li>b) 255.255.254.0</li>
+<li>c) 255.255.255.0</li>
+<li>d) 255.255.248.0</li>
+</ul>
+<p><strong>2.</strong> Con la máscara de la pregunta anterior, y numerando las subredes desde 10.20.64.0, ¿cuál es la dirección de difusión (broadcast) de la tercera subred?</p>
+<ul>
+<li>a) 10.20.68.255</li>
+<li>b) 10.20.70.255</li>
+<li>c) 10.20.67.255</li>
+<li>d) 10.20.69.255</li>
+</ul>
+<p><strong>3.</strong> Por los enlaces troncales entre switches viajan tramas de varias VLAN con la etiqueta IEEE 802.1Q. ¿Cuántos bytes añade esa etiqueta a cada trama y qué identificadores de VLAN se pueden asignar?</p>
+<ul>
+<li>a) 4 bytes; los VLAN ID válidos van del 1 al 4094</li>
+<li>b) 2 bytes; los VLAN ID válidos van del 0 al 4095</li>
+<li>c) 4 bytes; los VLAN ID válidos van del 0 al 4095</li>
+<li>d) 8 bytes; los VLAN ID válidos van del 1 al 1024</li>
+</ul>
+<p><strong>4.</strong> Los PC de la VLAN de Registro (10.20.10.0/24) no reciben dirección del servidor DHCP de srv-exp, que está en la VLAN del CPD. En srv-exp ya existe un ámbito para 10.20.10.0/24. ¿Qué falta?</p>
+<ul>
+<li>a) Abrir el puerto 53/UDP en el cortafuegos de srv-exp</li>
+<li>b) Cambiar la máscara de los PC a /16 para que su DHCPDISCOVER llegue al CPD</li>
+<li>c) Configurar un agente de retransmisión DHCP (DHCP relay o «ip helper-address») en el router de la VLAN de Registro, apuntando a 10.20.1.10</li>
+<li>d) Dar a los PC la puerta de enlace por DHCP en la opción 6</li>
+</ul>
+<p><strong>5.</strong> Un técnico ejecuta <code>dig -x 10.20.1.10 @10.20.1.10</code> y no obtiene ningún nombre. ¿Qué hay que añadir en BIND para que esa consulta devuelva srv-exp.iad.test?</p>
+<ul>
+<li>a) Una zona 1.20.10.in-addr.arpa con el registro «10 IN PTR srv-exp.iad.test.»</li>
+<li>b) Un registro «10.20.1.10 IN CNAME srv-exp» en la zona iad.test</li>
+<li>c) Un segundo registro «srv-exp IN A 10.20.1.10» en la zona iad.test</li>
+<li>d) Una zona 10.1.20.10.in-addr.arpa con un registro A</li>
+</ul>
+<p><strong>6.</strong> En el extracto de la zona aparece «IN MX 10 correo.iad.test.». ¿Qué significa el número 10?</p>
+<ul>
+<li>a) Es el TTL del registro en minutos</li>
+<li>b) Es la preferencia: si hay varios MX, se intenta primero el de valor más bajo</li>
+<li>c) Es el peso para repartir la carga en proporción, como en los registros SRV</li>
+<li>d) Es el puerto TCP del servidor de correo</li>
+</ul>
+<p><strong>7.</strong> Los empleados envían correo desde su cliente al servidor con autenticación y STARTTLS. ¿Qué puerto estándar usa ese servicio de envío (submission)?</p>
+<ul>
+<li>a) 25/TCP</li>
+<li>b) 993/TCP</li>
+<li>c) 110/TCP</li>
+<li>d) 587/TCP</li>
+</ul>
+<p><strong>8.</strong> Tras arrancar BIND en srv-exp, ¿qué orden muestra los puertos TCP en escucha junto al proceso que los ha abierto?</p>
+<ul>
+<li>a) <code>ss -ulnp</code></li>
+<li>b) <code>ip -s link</code></li>
+<li>c) <code>ss -tlnp</code></li>
+<li>d) <code>netstat -rn</code></li>
+</ul>
+<p><strong>9.</strong> El directorio compartido /srv/expedientes pertenece al grupo «expedientes». El propietario y el grupo deben poder leer, escribir y entrar; el resto no debe tener ningún permiso, y los ficheros nuevos deben pertenecer al grupo del directorio. ¿Qué orden lo consigue?</p>
+<ul>
+<li>a) <code>chmod 0770 /srv/expedientes</code></li>
+<li>b) <code>chmod 2770 /srv/expedientes</code></li>
+<li>c) <code>chmod 1770 /srv/expedientes</code></li>
+<li>d) <code>chmod 4770 /srv/expedientes</code></li>
+</ul>
+<p><strong>10.</strong> Un script de la aplicación se ejecuta con <code>umask 027</code>. ¿Qué permisos tendrá un fichero que cree con <code>touch</code>?</p>
+<ul>
+<li>a) 640 (rw-r-----)</li>
+<li>b) 750 (rwxr-x---)</li>
+<li>c) 027 (----w-rwx)</li>
+<li>d) 644 (rw-r--r--)</li>
+</ul>
+<p><strong>11.</strong> Hay que programar la copia de seguridad de la base de datos de lunes a viernes a las 23:30. ¿Qué línea hay que añadir con <code>crontab -e</code>?</p>
+<ul>
+<li>a) <code>23 30 * * 1-5 /usr/local/bin/copia.sh</code></li>
+<li>b) <code>30 23 1-5 * * /usr/local/bin/copia.sh</code></li>
+<li>c) <code>30 23 * * 1-5 /usr/local/bin/copia.sh</code></li>
+<li>d) <code>30 23 * 1-5 * /usr/local/bin/copia.sh</code></li>
+</ul>
+<p><strong>12.</strong> ¿Qué capacidad útil tendrá el RAID 5 de cuatro discos de 2 TB y cuántos discos pueden fallar a la vez sin perder datos?</p>
+<ul>
+<li>a) 8 TB; no tolera ningún fallo</li>
+<li>b) 4 TB; pueden fallar 2 discos</li>
+<li>c) 6 TB; pueden fallar 2 discos</li>
+<li>d) 6 TB; puede fallar 1 disco</li>
+</ul>
+<p><strong>13.</strong> Un técnico de la delegación de Sevilla, con la IP 10.20.70.15, intenta conectarse por SSH a srv-exp. Con el cortafuegos del enunciado, ¿qué ocurre?</p>
+<ul>
+<li>a) La conexión se rechaza de inmediato por la regla 4</li>
+<li>b) Se acepta por la regla 3, porque su IP es de la red del organismo</li>
+<li>c) Se descarta en silencio por la política DROP y el cliente espera hasta agotar el tiempo</li>
+<li>d) Se acepta por la regla 2, que permite las conexiones ya establecidas</li>
+</ul>
+<p><strong>14.</strong> Para que los equipos de Sevilla salgan a Internet con la IP pública del router de la delegación, que es dinámica, ¿qué regla se añade en ese router?</p>
+<ul>
+<li>a) <code>iptables -t nat -A PREROUTING -i eth1 -j MASQUERADE</code></li>
+<li>b) <code>iptables -A FORWARD -o eth1 -j MASQUERADE</code></li>
+<li>c) <code>iptables -t nat -A POSTROUTING -o eth1 -j DNAT --to-destination 10.20.64.1</code></li>
+<li>d) <code>iptables -t nat -A POSTROUTING -o eth1 -j MASQUERADE</code></li>
+</ul>
+<p><strong>15.</strong> ¿Qué consulta devuelve las unidades con más de 2 expedientes ABIERTOS y cuántos tiene cada una?</p>
+<ul>
+<li>a) <code>SELECT id_unidad, COUNT(*) FROM expedientes WHERE estado = 'ABIERTO' AND COUNT(*) &gt; 2 GROUP BY id_unidad;</code></li>
+<li>b) <code>SELECT id_unidad, COUNT(*) FROM expedientes WHERE estado = 'ABIERTO' GROUP BY id_unidad HAVING COUNT(*) &gt; 2;</code></li>
+<li>c) <code>SELECT id_unidad, COUNT(*) FROM expedientes GROUP BY id_unidad HAVING COUNT(*) &gt; 2;</code></li>
+<li>d) <code>SELECT id_unidad, COUNT(*) FROM expedientes GROUP BY id_unidad HAVING estado = 'ABIERTO' AND COUNT(*) &gt; 2;</code></li>
+</ul>
+<p><strong>16.</strong> Se necesita un listado de todas las unidades con su número de expedientes, en el que Préstamos aparezca con 0. ¿Qué consulta lo obtiene?</p>
+<ul>
+<li>a) <code>SELECT u.nombre, COUNT(e.id) FROM unidades u INNER JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre;</code></li>
+<li>b) <code>SELECT u.nombre, COUNT(*) FROM unidades u LEFT JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre;</code></li>
+<li>c) <code>SELECT u.nombre, COUNT(e.id) FROM unidades u LEFT JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre;</code></li>
+<li>d) <code>SELECT u.nombre, COUNT(e.id) FROM unidades u RIGHT JOIN expedientes e ON e.id_unidad = u.id_unidad GROUP BY u.nombre;</code></li>
+</ul>
+<p><strong>17.</strong> La aplicación guarda los permisos de cada usuario como un valor hexadecimal. ¿Cuánto vale 0x1F4 en decimal?</p>
+<ul>
+<li>a) 484</li>
+<li>b) 420</li>
+<li>c) 500</li>
+<li>d) 244</li>
+</ul>
+<p><strong>18.</strong> La aplicación procesa los expedientes devueltos con una pila (LIFO). Se apilan E1, E2 y E3; se desapila un elemento; se apila E4, y se desapilan dos elementos. ¿Qué elemento queda en la cima?</p>
+<ul>
+<li>a) E1</li>
+<li>b) E2</li>
+<li>c) E4</li>
+<li>d) La pila queda vacía</li>
+</ul>
+<p><strong>19.</strong> Un proceso de la aplicación espera a leer de una tubería (pipe) en la que todavía no ha escrito nadie. ¿Cómo lo verá el administrador en la columna STAT de <code>ps</code>?</p>
+<ul>
+<li>a) R: en ejecución o listo para ejecutarse</li>
+<li>b) Z: zombi</li>
+<li>c) T: detenido</li>
+<li>d) S: dormido (bloqueado) a la espera de un evento</li>
+</ul>
+<p><strong>20.</strong> Un modelo marca expedientes como urgentes. En una prueba marcó 60 como urgentes, de los que 45 lo eran (VP = 45, FP = 15), y se le escaparon 5 urgentes (FN = 5). ¿Cuál es su precisión?</p>
+<ul>
+<li>a) 0,90</li>
+<li>b) 0,75</li>
+<li>c) 0,82</li>
+<li>d) 0,25</li>
+</ul>
+<h2>Preguntas de reserva</h2>
+<p><strong>R1.</strong> Para parar de forma ordenada el proceso de la aplicación, el administrador ejecuta <code>kill</code> seguido del PID, sin indicar señal. ¿Qué señal recibe el proceso?</p>
+<ul>
+<li>a) SIGKILL (9), que el proceso no puede capturar ni ignorar</li>
+<li>b) SIGTERM (15), que el proceso puede capturar para terminar limpiamente</li>
+<li>c) SIGHUP (1), que suele usarse para recargar la configuración</li>
+<li>d) SIGSTOP (19), que detiene el proceso hasta recibir SIGCONT</li>
+</ul>
+<p><strong>R2.</strong> Para comprobar la integridad de la ISO de Ubuntu Server descargada para srv-exp se compara su resumen SHA-256 con el publicado. ¿Cuántos caracteres hexadecimales tiene ese resumen?</p>
+<ul>
+<li>a) 32</li>
+<li>b) 40</li>
+<li>c) Depende del tamaño del fichero</li>
+<li>d) 64</li>
+</ul>
+<p><strong>R3.</strong> El switch de la sede decide por qué puerto reenviar cada trama consultando una tabla que aprende de las tramas que recibe. ¿Qué guarda esa tabla y en qué capa del modelo OSI trabaja el switch?</p>
+<ul>
+<li>a) Direcciones MAC asociadas a puertos; capa 2 (enlace de datos)</li>
+<li>b) Direcciones IP asociadas a puertos; capa 3 (red)</li>
+<li>c) Direcciones MAC asociadas a direcciones IP; capa 2</li>
+<li>d) Números de puerto TCP asociados a procesos; capa 4 (transporte)</li>
+</ul>
+<h2>Hoja de respuestas</h2>
+<table>
+<thead>
+<tr>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>11</th>
+<th>12</th>
+<th>13</th>
+<th>14</th>
+<th>15</th>
+<th>16</th>
+<th>17</th>
+<th>18</th>
+<th>19</th>
+<th>20</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>Supuesto original de elaboración propia. El organismo y los datos son ficticios. No es un examen oficial ni reproduce preguntas de exámenes del INAP. Licencia CC BY-NC-SA 4.0: puedes usarlo y compartirlo citando la fuente, sin fines comerciales.</em></p>
+</main>
+<footer>
+<p>Material original de elaboración propia. No es material oficial del INAP ni de ningún fabricante, y no promete aprobar nada.
+Contenido con licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>.</p>
+<p><a href="../../aviso-legal/">Aviso legal</a> · <a href="../../privacidad/">Privacidad</a> · Esta web no usa cookies.</p>
+</footer>
+</body>
+</html>

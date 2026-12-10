@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "$ python3 <<'EOF'\nimport ipaddress\nred = ipaddress.ip_network(\"10.20.64.0/18\")\nprint(\"Prefijo  Máscara           Equipos/subred  Subredes\")\nfor p in range(21, 26):\n    m = ipaddress.ip_network(f\"0.0.0.0/{p}\").netmask\n    print(f\"/{p}      {str(m):<17} {2**(32-p)-2:>14}  {2**(p-18):>8}\")\nvalidos = [p for p in range(18, 31) if 2**(32-p) - 2 >= 400]\nmejor = max(validos)\nprint(\"Prefijo más largo con al menos 400 equipos: /%d = %s\" % (mejor, ipaddress.ip_network(f\"0.0.0.0/{mejor}\").netmask))\nEOF\nPrefijo  Máscara           Equipos/subred  Subredes\n/21      255.255.248.0               2046         8\n/22      255.255.252.0               1022        16\n/23      255.255.254.0                510        32\n/24      255.255.255.0                254        64\n/25      255.255.255.128              126       128\nPrefijo más largo con al menos 400 equipos: /23 = 255.255.254.0",
+ "fecha": "2026-12-10 19:47 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

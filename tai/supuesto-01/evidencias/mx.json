@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "dns# dig MX iad.test @127.0.0.1 +noall +answer\niad.test.\t\t3600\tIN\tMX\t10 correo.iad.test.\n\n# El DNS devuelve el número tal cual. Su significado lo fija el RFC 5321, apartado 5.1: los MX se ordenan\n# por preferencia y los de número más bajo son los preferidos.",
+ "fecha": "2026-12-10 20:07 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

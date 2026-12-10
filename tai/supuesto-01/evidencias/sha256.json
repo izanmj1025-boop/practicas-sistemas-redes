@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "$ contar los caracteres del resumen de un fichero de 1 byte y de otro de 100 MB\nsha256sum  pequeno  64 caracteres\nsha1sum    pequeno  40 caracteres\nmd5sum     pequeno  32 caracteres\nsha256sum  grande   64 caracteres\nsha1sum    grande   40 caracteres\nmd5sum     grande   32 caracteres",
+ "fecha": "2026-12-10 20:07 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

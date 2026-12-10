@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "$ python3 <<'EOF'\nimport ipaddress\nsubredes = list(ipaddress.ip_network(\"10.20.64.0/18\").subnets(new_prefix=23))\nfor i, s in enumerate(subredes[:4], 1):\n    print(f\"Subred {i}: {s.network_address}/23  difusión {s.broadcast_address}\")\nEOF\nSubred 1: 10.20.64.0/23  difusión 10.20.65.255\nSubred 2: 10.20.66.0/23  difusión 10.20.67.255\nSubred 3: 10.20.68.0/23  difusión 10.20.69.255\nSubred 4: 10.20.70.0/23  difusión 10.20.71.255",
+ "fecha": "2026-12-10 19:47 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

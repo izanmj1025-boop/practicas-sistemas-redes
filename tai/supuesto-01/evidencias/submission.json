@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "$ grep -E '^(smtp|submission|submissions|pop3|imaps)\\s' /etc/services\nsmtp\t\t25/tcp\t\tmail\npop3\t\t110/tcp\t\tpop-3\t\t# POP version 3\nsubmissions\t465/tcp\t\tssmtp smtps urd # Submission over TLS [RFC8314]\nsubmission\t587/tcp\t\t\t\t# Submission [RFC4409]\nimaps\t\t993/tcp\t\t\t\t# IMAP over SSL\n\n# Norma: RFC 6409 (message submission, puerto 587) y RFC 8314 (465 con TLS implícito).",
+ "fecha": "2026-12-10 19:48 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

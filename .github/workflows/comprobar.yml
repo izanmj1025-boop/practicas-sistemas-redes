@@ -1,0 +1,71 @@
+# Vuelve a comprobar en una máquina limpia de GitHub que cada práctica y cada respuesta del supuesto
+# siguen siendo correctas. Se lanza en cada cambio del material y a mano desde la pestaña Actions.
+name: Comprobar material
+
+on:
+  push:
+    branches: [main]
+    paths: ["practicas/**", "tai/**", "herramientas/**", ".github/workflows/**"]
+  pull_request:
+    paths: ["practicas/**", "tai/**", "herramientas/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  practicas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        practica: [01-rutas-estaticas, 02-vlan]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependencias sin arrancar servicios
+        run: |
+          echo 'exit 101' | sudo tee /usr/sbin/policy-rc.d >/dev/null && sudo chmod +x /usr/sbin/policy-rc.d
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq iproute2 iputils-ping tcpdump frr isc-dhcp-server isc-dhcp-client bind9 bind9-dnsutils iptables
+          sudo modprobe 8021q || true
+      - name: Probar ${{ matrix.practica }} (negativa, positiva, errores típicos e idempotencia)
+        run: sudo python3 herramientas/probar_solucion.py practicas/${{ matrix.practica }}
+      - name: Guardar el informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verificacion-${{ matrix.practica }}
+          path: practicas/${{ matrix.practica }}/verificacion.md
+
+  supuesto-tai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependencias sin arrancar servicios
+        run: |
+          echo 'exit 101' | sudo tee /usr/sbin/policy-rc.d >/dev/null && sudo chmod +x /usr/sbin/policy-rc.d
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq iproute2 iputils-ping tcpdump isc-dhcp-server isc-dhcp-client isc-dhcp-relay \
+            bind9 bind9-dnsutils iptables postgresql-16 mdadm cron python3-pip
+          sudo pip3 install --break-system-packages -q croniter scikit-learn
+          sudo modprobe 8021q || true
+          sudo modprobe raid456 || true
+      - name: Quitar los perfiles AppArmor de dhcpd, dhclient y named (las pruebas usan ficheros en /tmp)
+        run: |
+          for f in usr.sbin.dhcpd sbin.dhclient usr.sbin.named; do
+            [ -f /etc/apparmor.d/$f ] && sudo apparmor_parser -R /etc/apparmor.d/$f || true
+          done
+      - name: Comprobar las 23 respuestas en máquina
+        working-directory: tai/supuesto-01
+        run: sudo python3 verificar.py && sudo python3 verificar.py dot1q raid5
+      - name: Regenerar enunciado y soluciones (falla si alguna respuesta queda sin confirmar)
+        working-directory: tai/supuesto-01
+        run: sudo python3 generar.py
+      - name: Guardar las evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-supuesto-01
+          path: tai/supuesto-01/evidencias/

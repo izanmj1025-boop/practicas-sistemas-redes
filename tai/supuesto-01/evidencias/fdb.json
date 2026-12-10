@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "pc1# ip -br link show eth0\neth0@if276       UP             ba:c3:53:29:a4:52 <BROADCAST,MULTICAST,UP,LOWER_UP>\n\npc2# ip -br link show eth0\neth0@if278       UP             0e:00:eb:f3:4e:69 <BROADCAST,MULTICAST,UP,LOWER_UP>\n\nsw# bridge fdb show br br0 | grep -v permanent     (MAC aprendidas por el switch)\nba:c3:53:29:a4:52 dev p1 master br0 \n0e:00:eb:f3:4e:69 dev p2 master br0",
+ "fecha": "2026-12-10 20:07 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

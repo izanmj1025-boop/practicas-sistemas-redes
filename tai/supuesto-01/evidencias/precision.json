@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "$ python3 <<'EOF'\nfrom sklearn.metrics import precision_score, recall_score, f1_score\n# 1 = urgente. VP = 45, FP = 15, FN = 5 y, por ejemplo, 935 verdaderos negativos\nreal = [1]*45 + [0]*15 + [1]*5 + [0]*935\npred = [1]*45 + [1]*15 + [0]*5 + [0]*935\nprint(\"precisión     =\", round(precision_score(real, pred), 4))\nprint(\"sensibilidad  =\", round(recall_score(real, pred), 4))\nprint(\"F1            =\", round(f1_score(real, pred), 4))\nEOF\nprecisión     = 0.75\nsensibilidad  = 0.9\nF1            = 0.8182",
+ "fecha": "2026-12-10 19:49 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}

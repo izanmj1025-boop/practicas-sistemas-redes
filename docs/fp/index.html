@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prácticas Linux de redes con autocorrección · Prácticas comprobadas</title>
+<meta name="description" content="Prácticas Linux de redes para SMR y ASIR que se corrigen solas: rutas estáticas, VLAN y más.">
+<link rel="stylesheet" href="../estilos.css">
+<!-- analítica pendiente: falta la URL de GoatCounter -->
+</head>
+<body>
+<header><a class="marca" href="../">Prácticas comprobadas</a>
+<nav><a href="../tai/">Opositores TAI</a><a href="../fp/">SMR y ASIR</a></nav></header>
+<main>
+
+<h1>Prácticas Linux de redes que se corrigen solas</h1>
+<p class="entradilla">Para SMR y ASIR. Cada práctica monta una red virtual dentro de tu Linux (sin máquinas virtuales extra) y un script te corrige con pistas: <code>sudo ./lab.sh comprobar</code>.</p>
+<p class="nota">Salida real de <code>comprobar</code> con un error a propósito: a r3 le falta la ruta por defecto (fragmento).</p>
+<pre>3. Tablas de enrutamiento
+  [OK]    r1: ruta por defecto hacia r2
+  [FALLO] r3: ruta por defecto hacia r2
+          Pista: r3 solo tiene una salida: su ruta por defecto apunta a r2 (10.0.23.1)
+
+4. Conectividad
+  [OK]    pc1 hace ping a su puerta de enlace
+  [FALLO] pc1 hace ping a r3 (10.0.23.2)
+          Pista: El eco necesita ida y vuelta: ¿sabe r3 volver a 192.168.10.0/24?
+  [FALLO] pc3 hace ping a pc1
+          Pista: Comprueba la vuelta: rutas de pc3, r3 y r2
+
+Resultado: 17 de 22 comprobaciones superadas. Nota orientativa: 7.7 / 10</pre>
+<h2>Gratis</h2>
+<ul>
+<li><strong>Práctica 1.</strong> Enrutamiento estático entre dos sedes.</li>
+<li><strong>Práctica 2.</strong> VLAN 802.1Q y enrutamiento entre VLAN.</li>
+</ul>
+<p><a class="boton" href="../descargas/practicas-linux.zip" data-goatcounter-click="descarga-fp">Descargar las prácticas (zip)</a></p>
+<p class="nota">Probadas en Ubuntu 24.04. Necesitas un Linux con permisos de administrador (VirtualBox, PC o WSL2).</p>
+<section class="oferta">
+<h2>Pack de 40 prácticas Linux de redes y servicios</h2>
+<ul><li>OSPF, DHCP, DNS, NAT, cortafuegos, servicios y más.</li><li>Todas con autocorrección, solución explicada y errores típicos.</li></ul>
+<p class="precio">12 €</p>
+<p><a class="boton" href="lista/" data-goatcounter-click="lo-quiero-fp">Lo quiero</a></p>
+</section>
+
+</main>
+<footer>
+<p>Material original de elaboración propia. No es material oficial del INAP ni de ningún fabricante, y no promete aprobar nada.
+Contenido con licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>.</p>
+<p><a href="../aviso-legal/">Aviso legal</a> · <a href="../privacidad/">Privacidad</a> · Esta web no usa cookies.</p>
+</footer>
+</body>
+</html>

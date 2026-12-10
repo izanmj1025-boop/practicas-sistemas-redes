@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "evidencia": "dns# dig -x 10.20.1.10 @127.0.0.1     (solo con la zona iad.test)\n;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 7607\n\n$ cat db.10.20.1\n$TTL 3600\n@    IN SOA ns1.iad.test. hostmaster.iad.test. ( 2026121001 3600 900 604800 300 )\n     IN NS  ns1.iad.test.\n10   IN PTR srv-exp.iad.test.\n25   IN PTR correo.iad.test.\n\n$ named-checkzone 1.20.10.in-addr.arpa db.10.20.1\nzone 1.20.10.in-addr.arpa/IN: loaded serial 2026121001\nOK\n\ndns# dig -x 10.20.1.10 @127.0.0.1 +noall +answer     (con la zona inversa)\n10.1.20.10.in-addr.arpa. 3600\tIN\tPTR\tsrv-exp.iad.test.",
+ "fecha": "2026-12-10 19:48 UTC",
+ "kernel": "6.18.44-fc-v1478"
+}
