@@ -1,0 +1,108 @@
+{
+ "entorno": {
+  "fecha": "2026-12-11",
+  "sistema": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "iproute2": "ip utility, iproute2-6.1.0, libbpf 1.3.0",
+  "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "nc": "OpenBSD netcat",
+  "tar": "tar (GNU tar) 1.35",
+  "tcpdump": "tcpdump version 4.99.4",
+  "docker": "28.0.4"
+ },
+ "ejemplos": [
+  {
+   "id": "pull",
+   "orden": "docker pull nginx:alpine",
+   "salida": "Digest: sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb\nStatus: Downloaded newer image for nginx:alpine\ndocker.io/library/nginx:alpine",
+   "ok": true
+  },
+  {
+   "id": "images",
+   "orden": "docker images nginx:alpine",
+   "salida": "REPOSITORY   TAG       SIZE\nnginx        alpine    69MB",
+   "ok": true
+  },
+  {
+   "id": "run",
+   "orden": "docker run -d --name web -p 8080:80 nginx:alpine",
+   "salida": "bcd9878e8144…  (identificador del contenedor, recortado)",
+   "ok": true
+  },
+  {
+   "id": "ps",
+   "orden": "docker ps",
+   "salida": "NAMES     IMAGE          STATUS         PORTS\nweb       nginx:alpine   Up 2 seconds   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp",
+   "ok": true
+  },
+  {
+   "id": "curl",
+   "orden": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/",
+   "salida": "200",
+   "ok": true
+  },
+  {
+   "id": "exec",
+   "orden": "docker exec web head -n 1 /etc/os-release",
+   "salida": "NAME=\"Alpine Linux\"",
+   "ok": true
+  },
+  {
+   "id": "logs",
+   "orden": "docker logs --tail 1 web",
+   "salida": "172.17.0.1 - - [11/Dec/2026:11:42:44 +0000] \"GET / HTTP/1.1\" 200 896 \"-\" \"curl/8.5.0\" \"-\"",
+   "ok": true
+  },
+  {
+   "id": "rm-en-marcha",
+   "orden": "docker rm web",
+   "salida": "Error response from daemon: cannot remove container \"/web\": container is running: stop the container before removing or force remove",
+   "ok": true
+  },
+  {
+   "id": "stop",
+   "orden": "docker stop web",
+   "segundos": 0.1,
+   "codigo": "0",
+   "ok": true
+  },
+  {
+   "id": "stop-ignora-term",
+   "orden": "docker stop -t 3 lento",
+   "segundos": 3.1,
+   "codigo": "137",
+   "ok": true
+  },
+  {
+   "id": "kill",
+   "orden": "docker kill lento",
+   "segundos": 0.1,
+   "codigo": "137",
+   "ok": true
+  },
+  {
+   "id": "ps-a",
+   "orden": "docker ps -a",
+   "salida": "NAMES     STATUS\nlento     Exited (137) Less than a second ago\nweb       Exited (0) 5 seconds ago",
+   "ok": true
+  },
+  {
+   "id": "rm",
+   "orden": "docker rm web lento",
+   "salida": "web\nlento",
+   "ok": true
+  },
+  {
+   "id": "volumen",
+   "orden": "docker run --rm -v datos:/datos busybox:latest cat /datos/nota.txt",
+   "salida": "copia del lunes",
+   "ok": true
+  },
+  {
+   "id": "rmi",
+   "orden": "docker rmi nginx:alpine",
+   "salida": "Untagged: nginx:alpine\nUntagged: nginx@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb",
+   "ok": true
+  }
+ ]
+}

@@ -21,7 +21,13 @@ GUIAS = [  # (ruta, título corto) para enlazarlas entre sí y desde /tai/
     ("tai/subnetting-ejercicios-resueltos/", "Subnetting para el supuesto del TAI: 8 ejercicios resueltos"),
     ("tai/comandos-linux-red/", "Órdenes de Linux de red que caen en el supuesto"),
     ("tai/puertos-y-protocolos-seguros/", "Puertos y protocolos seguros: tabla comprobada"),
+    ("tai/comandos-docker/", "Órdenes de Docker del supuesto: stop, kill, rm y volúmenes"),
 ]
+EVIDENCIA_DE = {"tai/comandos-docker/": "docker"}  # guías cuya evidencia solo se genera en GitHub Actions
+
+
+def guias_disponibles():
+    return [(r, t) for r, t in GUIAS if r not in EVIDENCIA_DE or (EVID / f"{EVIDENCIA_DE[r]}.json").exists()]
 
 
 class GuiaSinEvidencia(Exception):
@@ -51,7 +57,7 @@ def fuentes_examenes():
 
 def cierre(slug):
     """Bloque final: supuesto gratis + lista de espera + otras guías."""
-    otras = "".join(f'<li><a href="../../{r}">{t}</a></li>' for r, t in GUIAS if slug not in r)
+    otras = "".join(f'<li><a href="../../{r}">{t}</a></li>' for r, t in guias_disponibles() if slug not in r)
     return f"""
 <section class="oferta">
 <h2>Ponlo a prueba en un supuesto completo, gratis</h2>
@@ -250,8 +256,73 @@ def puertos(pagina):
            cuerpo)
 
 
+# ------------------------------------------------------------------ Docker
+def docker(pagina):
+    if not (EVID / "docker.json").exists():
+        print("Guía de Docker omitida: falta tai/guias/evidencias/docker.json (se genera en GitHub Actions).")
+        return
+    entorno, e = cargar("docker")
+
+    def bloque(*ids):
+        return pre("\n".join("$ " + e[i]["orden"] + ("\n" + e[i]["salida"] if e[i].get("salida") else "") for i in ids))
+
+    cuerpo = f"""
+<h1>Órdenes de Docker para el supuesto del TAI: stop, kill, rm y volúmenes</h1>
+<p class="entradilla">Revisado el {fecha_es(entorno["fecha"])}. Todo lo que ves se ha ejecutado en una máquina limpia de GitHub Actions con Docker {html.escape(entorno.get("docker", ""))}; las salidas son reales, solo recortadas, y se vuelven a comprobar de forma automática en cada cambio.</p>
+
+<h2>Por qué esta página</h2>
+<p>En el supuesto II+IV del examen de mayo de 2026 hubo 3 preguntas seguidas de Docker: descargar una imagen, parar un contenedor de inmediato y borrarlo. Docker o Kubernetes salieron en 3 de los 4 supuestos II+IV que hemos revisado según las transcripciones publicadas ({fuentes_examenes()}). Las opciones mezclan órdenes que existen y hacen otra cosa (<code>stop</code> y <code>kill</code>, <code>rm</code> y <code>rmi</code>), así que hay que saber la diferencia exacta.</p>
+
+<h2>1. Descargar una imagen: <code>docker pull</code></h2>
+<p><code>docker pull nombre:etiqueta</code> baja la imagen del registro (Docker Hub si no se dice otro) sin arrancar nada. Si no pones etiqueta, usa <code>latest</code>. <code>docker images</code> lista las que tienes en local.</p>
+{bloque("pull", "images")}
+
+<h2>2. Arrancar un contenedor y ver los que están en marcha</h2>
+<p><code>-d</code> lo deja en segundo plano, <code>--name</code> le pone nombre y <code>-p 8080:80</code> publica el puerto 80 del contenedor en el 8080 de la máquina (primero el de fuera, luego el de dentro). <code>docker ps</code> muestra solo los que están en marcha.</p>
+{bloque("run", "ps", "curl")}
+
+<h2>3. Entrar o mirar dentro: <code>docker exec</code> y <code>docker logs</code></h2>
+<p><code>docker exec</code> ejecuta una orden dentro de un contenedor que ya está en marcha (con <code>-it ... sh</code> te da una consola). <code>docker logs</code> enseña lo que el proceso escribe por su salida; aquí, la petición que acabamos de hacer.</p>
+{bloque("exec", "logs")}
+
+<h2>4. Parar: <code>docker stop</code> frente a <code>docker kill</code></h2>
+<p>Es la pregunta con más trampa. <strong><code>docker stop</code></strong> manda SIGTERM, la señal de «termina bien» (la imagen puede cambiarla con la instrucción STOPSIGNAL), y espera (10 s por defecto, <code>-t</code> para cambiarlo); si el proceso no ha terminado, manda SIGKILL. <strong><code>docker kill</code></strong> manda SIGKILL directamente: el proceso muere al instante, sin cerrar nada. Por eso, si te piden interrumpir un contenedor <em>inmediatamente</em>, la respuesta es <code>kill</code>. Lo hemos medido:</p>
+<table><thead><tr><th>Orden</th><th>Contenedor</th><th>Tiempo</th><th>Código de salida</th></tr></thead><tbody>
+<tr><td><code>{e["stop"]["orden"]}</code></td><td>nginx (termina limpio)</td><td>{e["stop"]["segundos"]} s</td><td>{e["stop"]["codigo"]}</td></tr>
+<tr><td><code>{e["stop-ignora-term"]["orden"]}</code></td><td>busybox con un proceso que ignora SIGTERM</td><td>{e["stop-ignora-term"]["segundos"]} s</td><td>{e["stop-ignora-term"]["codigo"]}</td></tr>
+<tr><td><code>{e["kill"]["orden"]}</code></td><td>el mismo proceso</td><td>{e["kill"]["segundos"]} s</td><td>{e["kill"]["codigo"]}</td></tr>
+</tbody></table>
+<p>El código 137 es 128 + 9: el proceso murió por la señal 9 (SIGKILL). Un 0 indica que terminó por su cuenta. <code>docker ps -a</code> enseña también los contenedores parados con ese código:</p>
+{bloque("ps-a")}
+
+<h2>5. Borrar: <code>docker rm</code> (contenedores) y <code>docker rmi</code> (imágenes)</h2>
+<p><code>docker rm</code> borra contenedores y <code>docker rmi</code>, imágenes. Un contenedor en marcha no se puede borrar sin pararlo antes o sin <code>-f</code>:</p>
+{bloque("rm-en-marcha")}
+<p>Con los contenedores ya parados, <code>docker rm</code> funciona, y después ya se puede borrar la imagen:</p>
+{bloque("rm", "rmi")}
+
+<h2>6. Los datos que deben sobrevivir van en un volumen</h2>
+<p>Lo que un contenedor escribe dentro de sí desaparece al borrarlo. Lo que escribe en un volumen (<code>-v nombre:/ruta</code>) se queda. Aquí un contenedor escribe una nota y se borra solo (<code>--rm</code>); otro contenedor nuevo la lee:</p>
+{bloque("volumen")}
+
+<h2>Resumen para el examen</h2>
+<ul>
+<li><code>pull</code> descarga imágenes; <code>run</code> crea y arranca un contenedor; <code>start</code> arranca uno que ya existe.</li>
+<li><code>stop</code> = SIGTERM, espera y luego SIGKILL; <code>kill</code> = SIGKILL inmediato (código 137).</li>
+<li><code>rm</code> borra contenedores (no en marcha, salvo <code>-f</code>); <code>rmi</code> borra imágenes.</li>
+<li><code>ps</code> solo enseña los que están en marcha; <code>ps -a</code>, todos.</li>
+<li><code>-p fuera:dentro</code> publica puertos; <code>-v volumen:/ruta</code> guarda datos fuera del contenedor.</li>
+</ul>
+{cierre("docker")}
+"""
+    pagina("tai/comandos-docker/index.html",
+           "Comandos Docker para el supuesto del TAI, comprobados",
+           "docker pull, run, ps, exec, logs, stop frente a kill, rm frente a rmi y volúmenes: las órdenes de Docker que caen en el supuesto TAI bloque IV, con salida real.",
+           cuerpo)
+
+
 def construir(pagina):
-    for f in (subnetting, linux, puertos):
+    for f in (subnetting, linux, puertos, docker):
         f(pagina)
 
 

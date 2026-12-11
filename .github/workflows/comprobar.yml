@@ -77,8 +77,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Instalar dependencias
         run: sudo apt-get update -qq && sudo apt-get install -y -qq iproute2 iptables tcpdump netcat-openbsd openssl python3-markdown
-      - name: Comprobar en máquina cada dato y salida de las guías del TAI
-        run: sudo python3 tai/guias/verificar_guias.py
+      - name: Comprobar en máquina cada dato y salida de las guías del TAI (Docker incluido)
+        run: sudo python3 tai/guias/verificar_guias.py --imprimir
       - name: Construir las guías (falla si alguna comprobación no dio OK)
         run: python3 herramientas/construir_web.py
       - name: Guardar las evidencias

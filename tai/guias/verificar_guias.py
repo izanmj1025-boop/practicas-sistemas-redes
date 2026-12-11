@@ -314,22 +314,111 @@ def puertos():
     return ej
 
 
+# ------------------------------------------------------------------ Docker (solo donde hay Docker: GitHub Actions)
+def docker():
+    """Órdenes de Docker del supuesto, con una imagen pequeña (nginx:alpine) y busybox."""
+    def d(orden, timeout=120):
+        return sh(orden, timeout=timeout)
+
+    for n in ("web", "lento"):
+        d(f"docker rm -f {n}")
+    d("docker volume rm -f datos")
+    ej = []
+    c, s = d("docker pull nginx:alpine")
+    ej.append({"id": "pull", "orden": "docker pull nginx:alpine",
+               "salida": "\n".join(s.splitlines()[-3:]), "ok": c == 0 and "nginx:alpine" in s})
+    d("docker pull busybox:latest")
+    c, s = d("docker images nginx:alpine --format 'table {{.Repository}}\\t{{.Tag}}\\t{{.Size}}'")
+    ej.append({"id": "images", "orden": "docker images nginx:alpine", "salida": s, "ok": c == 0 and "alpine" in s})
+    c, s = d("docker run -d --name web -p 8080:80 nginx:alpine")
+    ej.append({"id": "run", "orden": "docker run -d --name web -p 8080:80 nginx:alpine",
+               "salida": s[:12] + "…  (identificador del contenedor, recortado)", "ok": c == 0})
+    time.sleep(2)
+    c, s = d("docker ps --format 'table {{.Names}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}'")
+    ej.append({"id": "ps", "orden": "docker ps", "salida": s, "ok": c == 0 and "web" in s and "8080->80/tcp" in s})
+    c, s = d("curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/")
+    ej.append({"id": "curl", "orden": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/", "salida": s,
+               "ok": s.strip() == "200"})
+    c, s = d("docker exec web head -n 1 /etc/os-release")
+    ej.append({"id": "exec", "orden": "docker exec web head -n 1 /etc/os-release", "salida": s,
+               "ok": c == 0 and "Alpine" in s})
+    c, s = d("docker logs --tail 1 web")
+    ej.append({"id": "logs", "orden": "docker logs --tail 1 web", "salida": s, "ok": c == 0 and '"GET / HTTP' in s})
+    # rm sobre un contenedor en marcha falla; rm -f lo para y lo borra
+    c, s = d("docker rm web")
+    ej.append({"id": "rm-en-marcha", "orden": "docker rm web", "salida": s,
+               "ok": c != 0 and "running" in s.lower()})
+    # stop: SIGTERM y espera; el proceso termina limpio
+    t0 = time.time()
+    c, _ = d("docker stop web")
+    t_stop = round(time.time() - t0, 1)
+    _, cod = d("docker inspect -f '{{.State.ExitCode}}' web")
+    ej.append({"id": "stop", "orden": "docker stop web", "segundos": t_stop, "codigo": cod.strip(),
+               "ok": c == 0 and cod.strip() == "0"})
+    # un proceso que ignora SIGTERM: stop espera el plazo (-t 3) y luego manda SIGKILL
+    d("docker run -d --name lento busybox:latest sh -c 'trap \"\" TERM; while true; do sleep 1; done'")
+    time.sleep(1)
+    t0 = time.time()
+    c, _ = d("docker stop -t 3 lento")
+    t_lento = round(time.time() - t0, 1)
+    _, cod_lento = d("docker inspect -f '{{.State.ExitCode}}' lento")
+    ej.append({"id": "stop-ignora-term", "orden": "docker stop -t 3 lento", "segundos": t_lento,
+               "codigo": cod_lento.strip(), "ok": c == 0 and t_lento >= 2.5 and cod_lento.strip() == "137"})
+    # kill: SIGKILL inmediato
+    d("docker start lento")
+    time.sleep(1)
+    t0 = time.time()
+    c, _ = d("docker kill lento")
+    t_kill = round(time.time() - t0, 1)
+    _, cod_kill = d("docker inspect -f '{{.State.ExitCode}}' lento")
+    ej.append({"id": "kill", "orden": "docker kill lento", "segundos": t_kill, "codigo": cod_kill.strip(),
+               "ok": c == 0 and t_kill < 2 and cod_kill.strip() == "137"})
+    c, s = d("docker ps -a --format 'table {{.Names}}\\t{{.Status}}'")
+    ej.append({"id": "ps-a", "orden": "docker ps -a", "salida": s, "ok": c == 0 and "Exited (0)" in s and "Exited (137)" in s})
+    c, s = d("docker rm web lento")
+    c2, s2 = d("docker ps -a --format '{{.Names}}'")
+    ej.append({"id": "rm", "orden": "docker rm web lento", "salida": s,
+               "ok": c == 0 and "web" not in s2.split() and "lento" not in s2.split()})
+    # los datos de un volumen sobreviven al contenedor
+    c1, _ = d("docker run --rm -v datos:/datos busybox:latest sh -c 'echo copia del lunes > /datos/nota.txt'")
+    c2, s = d("docker run --rm -v datos:/datos busybox:latest cat /datos/nota.txt")
+    ej.append({"id": "volumen", "orden": "docker run --rm -v datos:/datos busybox:latest cat /datos/nota.txt",
+               "salida": s, "ok": c1 == 0 and c2 == 0 and s.strip() == "copia del lunes"})
+    c, s = d("docker rmi nginx:alpine")
+    ej.append({"id": "rmi", "orden": "docker rmi nginx:alpine", "salida": "\n".join(s.splitlines()[:2]),
+               "ok": c == 0 and "Untagged: nginx:alpine" in s})
+    d("docker volume rm -f datos")
+    return ej
+
+
 def main():
+    import sys
     if os.geteuid() != 0:
         raise SystemExit("Hace falta root (namespaces de red e iptables).")
+    imprimir = "--imprimir" in sys.argv
+    pedidas = [a for a in sys.argv[1:] if not a.startswith("--")]
+    todas = [("subnetting", subnetting), ("linux", linux), ("puertos", puertos), ("docker", docker)]
+    elegidas = [(n, f) for n, f in todas if not pedidas or n in pedidas]
     EVID.mkdir(exist_ok=True)
     entorno = {"fecha": datetime.date.today().isoformat(), "sistema": platform.platform(),
                "python": platform.python_version(), "iproute2": version("ip -V"),
                "openssl": version("openssl version"), "nc": "OpenBSD netcat", "tar": version("tar --version"),
                "tcpdump": version("tcpdump --version")}
     fallos = 0
-    for nombre, funcion in [("subnetting", subnetting), ("linux", linux), ("puertos", puertos)]:
+    for nombre, funcion in elegidas:
+        if nombre == "docker":
+            if not shutil.which("docker") or sh("docker info")[0] != 0:
+                print("docker: omitido (no hay Docker en esta máquina; se comprueba en GitHub Actions)")
+                continue
+            entorno = dict(entorno, docker=sh("docker version --format '{{.Server.Version}}'")[1])
         ej = funcion()
         malos = [e["id"] for e in ej if not e["ok"]]
         fallos += len(malos)
-        (EVID / f"{nombre}.json").write_text(json.dumps({"entorno": entorno, "ejemplos": ej},
-                                                        ensure_ascii=False, indent=1) + "\n")
+        texto = json.dumps({"entorno": entorno, "ejemplos": ej}, ensure_ascii=False, indent=1) + "\n"
+        (EVID / f"{nombre}.json").write_text(texto)
         print(f"{nombre}: {len(ej) - len(malos)}/{len(ej)} OK" + (f"  FALLO: {', '.join(malos)}" if malos else ""))
+        if imprimir:  # los artefactos de Actions no se pueden descargar desde el contenedor de Claude; el log sí
+            print(f"===EVIDENCIA {nombre}===" + json.dumps({"entorno": entorno, "ejemplos": ej}, ensure_ascii=False) + "===FIN===")
     raise SystemExit(1 if fallos else 0)
 
 
