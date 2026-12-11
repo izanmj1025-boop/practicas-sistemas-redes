@@ -120,6 +120,11 @@ num   pkts bytes target     prot opt in     out     source               destina
 </div>
 <p><a class="boton" href="supuesto-01/" data-goatcounter-click="ver-supuesto">Hacer el supuesto gratis</a>
 <a class="boton secundario" href="soluciones-01/">Ver soluciones</a></p>
+<ul class="nota">
+<li>✔ 23 de 23 respuestas comprobadas en máquina, y comprobadas otra vez de forma automática en cada cambio.</li>
+<li>Errores encontrados y corregidos: <a href="../erratas/">fe de erratas pública</a>.</li>
+<li>Plazo de inscripción al TAI de la convocatoria de 2026: hasta el 29 de diciembre de 2026 (BOE de 26-11-2026).</li>
+</ul>
 
 <section class="oferta">
 <h2>¿Qué te ayudaría más a preparar el supuesto?</h2>
@@ -201,6 +206,15 @@ def supuesto_paginas():
         pagina(ruta, titulo, desc, md_a_html(texto))
 
 
+def erratas():
+    pagina("erratas/index.html", "Fe de erratas", "Errores encontrados en el material y su corrección.", """
+<h1>Fe de erratas</h1>
+<p>Si encuentras un error o una pregunta discutible, escríbenos y lo comprobamos en máquina. Respondemos por escrito en menos de 48 horas.</p>
+<table><thead><tr><th>Fecha</th><th>Material</th><th>Error</th><th>Corrección</th></tr></thead>
+<tbody><tr><td colspan="4">Sin erratas comunicadas por ahora.</td></tr></tbody></table>
+""")
+
+
 def legales():
     pagina("privacidad/index.html", "Política de privacidad", "Política de privacidad.", f"""
 <h1>Política de privacidad</h1>
@@ -240,7 +254,7 @@ def descargas():
 
 def main():
     shutil.copy(RAIZ / "herramientas" / "estilos.css", DOCS / "estilos.css")
-    portada(); tai(); fp(); supuesto_paginas(); legales(); descargas()
+    portada(); tai(); fp(); supuesto_paginas(); legales(); erratas(); descargas()
     faltan = [k for k in ("goatcounter", "tally_tai", "tally_fp") if not CONFIG[k]]
     faltan += [k for k in ("responsable", "email", "nif", "domicilio") if CONFIG[k].startswith("[")]
     print("Web construida en docs/.", "PENDIENTE antes de publicar: " + ", ".join(faltan) if faltan else "Lista para publicar.")

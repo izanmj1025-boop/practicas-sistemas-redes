@@ -33,7 +33,7 @@ sudo ./lab.sh limpiar      # lo borra todo
 
 ## Erratas y dudas
 
-Si encuentras un error, abre una *issue*. Las correcciones se publican en la fe de erratas.
+Si encuentras un error, abre una *issue*. La lista está en la web, en /erratas/. Las correcciones se publican en la fe de erratas.
 
 ## Licencia
 
