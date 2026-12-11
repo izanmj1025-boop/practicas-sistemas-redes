@@ -1,0 +1,131 @@
+{
+ "entorno": {
+  "fecha": "2026-12-11",
+  "sistema": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "iproute2": "ip utility, iproute2-6.1.0, libbpf 1.3.0",
+  "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "nc": "OpenBSD netcat",
+  "tar": "tar (GNU tar) 1.35",
+  "tcpdump": "tcpdump version 4.99.4"
+ },
+ "ejemplos": [
+  {
+   "id": "hosts-20",
+   "red": "172.20.32.0/20",
+   "hosts": 4094,
+   "difusion": "172.20.47.255",
+   "primera": "172.20.32.1",
+   "ultima": "172.20.47.254",
+   "maquina_brd": "172.20.47.255",
+   "salida": "3: d0    inet 172.20.32.1/20 brd 172.20.47.255 scope global d0\\       valid_lft forever preferred_lft forever\n172.20.32.0/20 scope link src 172.20.32.1 linkdown",
+   "ok": true
+  },
+  {
+   "id": "primera-25",
+   "red": "172.20.32.0/20",
+   "subred": "172.20.32.0/25",
+   "difusion": "172.20.32.127",
+   "n_subredes": 32,
+   "maquina_brd": "172.20.32.127",
+   "salida": "3: d0    inet 172.20.32.1/25 brd 172.20.32.127 scope global d0\\       valid_lft forever preferred_lft forever\n172.20.32.0/25 scope link src 172.20.32.1 linkdown",
+   "ok": true
+  },
+  {
+   "id": "tercera-de-4",
+   "red": "172.20.40.0/21",
+   "subredes": [
+    "172.20.40.0/23",
+    "172.20.42.0/23",
+    "172.20.44.0/23",
+    "172.20.46.0/23"
+   ],
+   "tercera": "172.20.44.0/23",
+   "mascara": "255.255.254.0",
+   "difusion": "172.20.45.255",
+   "salto": 2,
+   "maquina_brd": "172.20.45.255",
+   "salida": "3: d0    inet 172.20.44.1/23 brd 172.20.45.255 scope global d0\\       valid_lft forever preferred_lft forever\n172.20.44.0/23 scope link src 172.20.44.1 linkdown",
+   "ok": true
+  },
+  {
+   "id": "mascara-500",
+   "hosts_pedidos": 500,
+   "prefijo": 23,
+   "mascara": "255.255.254.0",
+   "caben": 510,
+   "caben_uno_mas": 254,
+   "ok": true
+  },
+  {
+   "id": "pertenece",
+   "ip": "172.20.39.200",
+   "red": "172.20.36.0/22",
+   "pertenece": true,
+   "otra": "172.20.40.7",
+   "otra_pertenece": false,
+   "rango": "172.20.36.0 - 172.20.39.255",
+   "ok": true
+  },
+  {
+   "id": "vlsm",
+   "red": "192.168.50.0/24",
+   "filas": [
+    {
+     "nombre": "Oficina",
+     "hosts": 100,
+     "subred": "192.168.50.0/25",
+     "mascara": "255.255.255.128",
+     "utiles": 126,
+     "difusion": "192.168.50.127"
+    },
+    {
+     "nombre": "Atención al público",
+     "hosts": 50,
+     "subred": "192.168.50.128/26",
+     "mascara": "255.255.255.192",
+     "utiles": 62,
+     "difusion": "192.168.50.191"
+    },
+    {
+     "nombre": "Servidores",
+     "hosts": 20,
+     "subred": "192.168.50.192/27",
+     "mascara": "255.255.255.224",
+     "utiles": 30,
+     "difusion": "192.168.50.223"
+    },
+    {
+     "nombre": "Enlace WAN",
+     "hosts": 2,
+     "subred": "192.168.50.224/30",
+     "mascara": "255.255.255.252",
+     "utiles": 2,
+     "difusion": "192.168.50.227"
+    }
+   ],
+   "sobrante": "192.168.50.228 - 192.168.50.255",
+   "ok": true
+  },
+  {
+   "id": "resumen",
+   "redes": [
+    "10.8.4.0/24",
+    "10.8.5.0/24",
+    "10.8.6.0/24",
+    "10.8.7.0/24"
+   ],
+   "resumen": [
+    "10.8.4.0/22"
+   ],
+   "ok": true
+  },
+  {
+   "id": "wildcard",
+   "red": "172.20.40.0/21",
+   "mascara": "255.255.248.0",
+   "wildcard": "0.0.7.255",
+   "ok": true
+  }
+ ]
+}

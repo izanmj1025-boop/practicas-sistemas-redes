@@ -12,6 +12,8 @@ from pathlib import Path
 
 import markdown
 
+import guias_tai
+
 RAIZ = Path(__file__).resolve().parent.parent
 DOCS = RAIZ / "docs"
 
@@ -149,6 +151,7 @@ num   pkts bytes target     prot opt in     out     source               destina
 <li>✔ 23 de 23 respuestas comprobadas en máquina, y comprobadas otra vez de forma automática en cada cambio.</li>
 <li>Errores encontrados y corregidos: <a href="../erratas/">fe de erratas pública</a>.</li>
 <li>¿Primera vez? <a href="como-es-el-supuesto-practico/">Cómo es el supuesto práctico según el BOE</a>: tiempo, penalización y nota mínima.</li>
+<li>Guías comprobadas de lo que más cae: <a href="subnetting-ejercicios-resueltos/">subnetting</a>, <a href="comandos-linux-red/">órdenes de Linux de red</a> y <a href="puertos-y-protocolos-seguros/">puertos y TLS</a>.</li>
 <li>Plazo de inscripción al TAI de la convocatoria de 2026: hasta el 29 de diciembre de 2026 (BOE de 26-11-2026).</li>
 </ul>
 
@@ -156,6 +159,7 @@ num   pkts bytes target     prot opt in     out     source               destina
 <h2>¿Qué te ayudaría más a preparar el supuesto?</h2>
 <p>Estamos preparando más material. Pulsa el que te interese: así sabemos qué hacer primero. Nada está a la venta todavía.</p>
 <div class="puertas">
+<div class="puerta"><h2>Exámenes reales de años anteriores, comprobados en máquina</h2><p>Los supuestos de los bloques II y IV de convocatorias pasadas del TAI, con cada respuesta ejecutada en una máquina de verdad y por qué fallan las otras opciones.</p><p><a class="boton" href="lista/?oferta=examenes-reales" data-goatcounter-click="lo-quiero-tai-examenes-reales">Me interesa</a></p></div>
 <div class="puerta"><h2>Pack de 10 supuestos</h2><p>200 preguntas de los bloques II y IV, cada respuesta comprobada en máquina, con la salida a la vista y por qué fallan las otras opciones.</p><p><a class="boton" href="lista/?oferta=tai-pack" data-goatcounter-click="lo-quiero-tai-pack">Me interesa</a></p></div>
 <div class="puerta"><h2>Supuestos sueltos</h2><p>Elige solo los temas que te cuestan (cortafuegos, DNS, RAID, SQL...). Un supuesto de 20 preguntas.</p><p><a class="boton" href="lista/?oferta=tai-suelto" data-goatcounter-click="lo-quiero-tai-suelto">Me interesa</a></p></div>
 <div class="puerta"><h2>Simulador con corrección</h2><p>Haz el supuesto en la web con el reloj del examen y la penalización de −1/3, y ve tu nota y tus fallos al momento.</p><p><a class="boton" href="lista/?oferta=tai-simulador" data-goatcounter-click="lo-quiero-tai-simulador">Me interesa</a></p></div>
@@ -219,6 +223,12 @@ def guia_supuesto():
 <p><a class="boton" href="../supuesto-01/" data-goatcounter-click="guia-a-supuesto">Hacer el supuesto n.º 1</a></p>
 <p class="nota">¿Te interesan más supuestos así? <a href="../">Mira qué estamos preparando</a>.</p>
 </section>
+<h2>Guías de los temas que más se repiten</h2>
+<ul>
+<li><a href="../subnetting-ejercicios-resueltos/">Subnetting: 8 ejercicios resueltos y comprobados</a></li>
+<li><a href="../comandos-linux-red/">Órdenes de Linux de red que caen en el supuesto</a></li>
+<li><a href="../puertos-y-protocolos-seguros/">Puertos y protocolos seguros: tabla comprobada</a></li>
+</ul>
 """)
 
 
@@ -276,11 +286,19 @@ def supuesto_paginas():
         cuerpo = md_a_html(texto)
         if origen == "supuesto.md":
             cuerpo += (f'<div class="solo-imprimir"><h2>Soluciones y más supuestos</h2>'
-                       f'<p>Soluciones con la orden ejecutada y su salida real: {CONFIG["url"]}tai/soluciones-01/</p>'
-                       f'<p>Más material para el supuesto práctico del TAI: {CONFIG["url"]}tai/</p>'
+                       f'<p>Soluciones con la orden ejecutada y su salida real: <a href="{CONFIG["url"]}tai/soluciones-01/?ref=pdf">{CONFIG["url"]}tai/soluciones-01/</a></p>'
+                       f'<p>¿Quieres el supuesto n.º 2 cuando salga? Apúntate a la lista de espera: <a href="{CONFIG["url"]}tai/lista/?ref=pdf">{CONFIG["url"]}tai/lista/</a></p>'
+                       f'<p>Guías y más material para el supuesto práctico del TAI: <a href="{CONFIG["url"]}tai/?ref=pdf">{CONFIG["url"]}tai/</a></p>'
                        f'<p>Erratas y dudas: {CONFIG["email"]}</p></div>'
                        '<p><a class="boton secundario" href="../../descargas/supuesto-tai-01.pdf" '
                        'data-goatcounter-click="descarga-pdf-tai-01">Descargar en PDF</a></p>')
+        if origen == "soluciones.md":
+            cuerpo += ('<section class="oferta"><h2>¿Te ha servido? Hay más en camino</h2>'
+                       '<p>Estamos preparando más supuestos de los bloques II y IV comprobados igual que este. '
+                       'Si quieres que te avisemos cuando salgan, apúntate: solo un email, sin spam, y te das de baja cuando quieras.</p>'
+                       '<p><a class="boton" href="../lista/" data-goatcounter-click="soluciones-a-lista">Avisadme del supuesto n.º 2</a></p>'
+                       '<p class="nota">¿Has visto un error o una respuesta discutible? Escríbenos y lo comprobamos en máquina: '
+                       '<a href="../../erratas/">fe de erratas</a>.</p></section>')
         pagina(ruta, titulo, desc, cuerpo)
 
 
@@ -332,7 +350,7 @@ def descargas():
 
 def main():
     shutil.copy(RAIZ / "herramientas" / "estilos.css", DOCS / "estilos.css")
-    portada(); tai(); guia_supuesto(); fp(); supuesto_paginas(); legales(); erratas(); descargas(); mapa_del_sitio()
+    portada(); tai(); guia_supuesto(); fp(); supuesto_paginas(); guias_tai.construir(pagina); legales(); erratas(); descargas(); mapa_del_sitio()
     faltan = [k for k in ("goatcounter", "tally_tai", "tally_fp") if not CONFIG[k]]
     faltan += [k for k in ("responsable", "email") if CONFIG[k].startswith("[")]
     print("Web construida en docs/.", "PENDIENTE antes de publicar: " + ", ".join(faltan) if faltan else "Lista para publicar.")

@@ -1,0 +1,30 @@
+# Informe diario del experimento: visitantes por página y por origen (?ref=) y clics «lo-quiero»,
+# leídos de la API de GoatCounter con un token de SOLO LECTURA guardado como secreto.
+# El informe sale en el resumen de la ejecución (pestaña Actions). Solo cifras agregadas:
+# GoatCounter no guarda IP ni datos personales. OJO: en un repositorio público cualquiera puede
+# ver ese resumen; si no se quiere, desactivar este workflow y ejecutar el script en local.
+name: Informe de métricas
+
+on:
+  schedule:
+    - cron: "0 7 * * *"   # 08:00 en España (invierno)
+  workflow_dispatch:
+    inputs:
+      altas:
+        description: "Altas de la lista TAI contadas en Tally (opcional)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  informe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leer GoatCounter y escribir el informe
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          ALTAS: ${{ github.event.inputs.altas }}
+        run: python3 herramientas/informe_metricas.py ${ALTAS:+--altas "$ALTAS"}

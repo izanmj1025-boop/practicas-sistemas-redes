@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subnetting TAI: 8 ejercicios resueltos y comprobados · Prácticas comprobadas</title>
+<meta name="description" content="Ejercicios de subnetting tipo supuesto práctico del TAI (bloque IV): equipos, difusión, VLSM, sumarización y wildcard, con el método paso a paso y comprobados en Linux.">
+<link rel="canonical" href="https://izanmj1025-boop.github.io/practicas-sistemas-redes/tai/subnetting-ejercicios-resueltos/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Prácticas comprobadas">
+<meta property="og:title" content="Subnetting TAI: 8 ejercicios resueltos y comprobados">
+<meta property="og:description" content="Ejercicios de subnetting tipo supuesto práctico del TAI (bloque IV): equipos, difusión, VLSM, sumarización y wildcard, con el método paso a paso y comprobados en Linux.">
+<meta property="og:url" content="https://izanmj1025-boop.github.io/practicas-sistemas-redes/tai/subnetting-ejercicios-resueltos/">
+<link rel="stylesheet" href="../../estilos.css">
+<script data-goatcounter="https://practicascomprobadas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header><a class="marca" href="../../">Prácticas comprobadas</a>
+<nav><a href="../../tai/">Opositores TAI</a><a href="../../fp/">SMR y ASIR</a></nav></header>
+<main>
+
+<h1>Subnetting para el supuesto del TAI: 8 ejercicios resueltos y comprobados</h1>
+<p class="entradilla">Revisado el 11-12-2026. Cada resultado de esta página se ha comprobado ejecutándolo en una máquina Linux (iproute2-6.1.0, OpenSSL 3.0.13 30 Jan 2024); las salidas que ves son reales, solo recortadas. Los cálculos se hacen con el módulo <code>ipaddress</code> de Python y, además, se configura la dirección en una interfaz real para que el núcleo de Linux calcule la difusión por su cuenta.</p>
+
+<h2>Por qué merece la pena dominarlo</h2>
+<p>En el supuesto de los bloques II y IV del examen de mayo de 2026 hubo <strong>3 preguntas seguidas de subredes</strong> sobre la misma red /20, y el cálculo de subredes también aparece en los supuestos II+IV de 2019, 2023 y 2024 según las transcripciones publicadas (<a href="https://forjatic.es/testic-2/tai-ingreso-libre-oep-2019-segundo-ejercicio-bloque-iv/" rel="nofollow">2019</a>, <a href="https://oposicionesgratis.com/temario/tai/examenes/2023-libre-supuesto-2" rel="nofollow">2023</a>, <a href="https://forjatic.es/testic-2/tai-ingreso-libre-oep-2024-segundo-ejercicio-bloque-iv/" rel="nofollow">2024</a>, <a href="https://oposicionesgratis.com/temario/tai/examenes/2026-libre-A-supuesto-2" rel="nofollow">2026</a>). Son preguntas que no dependen de memoria: si sabes el método, aciertas con cualquier número. Y como cada error resta un tercio, un fallo por despiste sale caro.</p>
+
+<h2>El método en tres pasos</h2>
+<ol>
+<li><strong>Cuántas direcciones tiene el bloque:</strong> 2 elevado a (32 − prefijo). Una /20 tiene 2<sup>12</sup> = 4.096 direcciones.</li>
+<li><strong>Dónde está el «octeto interesante»:</strong> el que no es 255 ni 0 en la máscara. En una /20 (255.255.240.0) es el tercero, y los bloques avanzan de 256 − 240 = 16 en 16.</li>
+<li><strong>Red y difusión:</strong> la red es el múltiplo del salto que queda por debajo de la IP; la difusión, la siguiente red menos uno. Equipos útiles = direcciones − 2.</li>
+</ol>
+
+<h2>Ejercicio 1. Equipos y difusión de una /20</h2>
+<p><strong>Enunciado:</strong> te asignan la red 172.20.32.0/20. ¿Cuántos equipos admite y cuál es su dirección de difusión?</p>
+<p><strong>Solución:</strong> 2<sup>12</sup> − 2 = <strong>4.094</strong> equipos. El tercer octeto avanza de 16 en 16 (32, 48…), así que la red acaba justo antes de .48.0: difusión <strong>172.20.47.255</strong>. Rango útil: 172.20.32.1 a 172.20.47.254.</p>
+<p>Comprobado: al dar a una interfaz la IP 172.20.32.1/20 con <code>brd +</code>, Linux calcula la misma difusión:</p>
+<pre><code>3: d0    inet 172.20.32.1/20 brd 172.20.47.255 scope global d0</code></pre>
+
+<h2>Ejercicio 2. La primera /25 dentro de una /20</h2>
+<p><strong>Enunciado:</strong> la VLAN de oficina usa la primera subred con máscara /25 de 172.20.32.0/20. ¿Dirección de red y de difusión?</p>
+<p><strong>Solución:</strong> la primera subred empieza donde empieza la red grande: <strong>172.20.32.0/25</strong>. Una /25 tiene 128 direcciones, así que la difusión es <strong>172.20.32.127</strong>. De una /20 salen 2<sup>25−20</sup> = 32 subredes /25.</p>
+<pre><code>3: d0    inet 172.20.32.1/25 brd 172.20.32.127 scope global d0</code></pre>
+
+<h2>Ejercicio 3. La tercera de cuatro subredes iguales</h2>
+<p><strong>Enunciado:</strong> divide 172.20.40.0/21 en 4 subredes del mismo tamaño. ¿Cuál es la tercera y su máscara?</p>
+<p><strong>Solución:</strong> 4 subredes = 2<sup>2</sup>, así que el prefijo sube 2 bits: /23. Cada /23 ocupa 2 valores del tercer octeto. Las cuatro son 172.20.40.0/23, 172.20.42.0/23, 172.20.44.0/23, 172.20.46.0/23. La tercera es <strong>172.20.44.0/23</strong>, máscara <strong>255.255.254.0</strong>, difusión 172.20.45.255. Error típico: contar la primera como «la 0» y dar la cuarta.</p>
+<pre><code>3: d0    inet 172.20.44.1/23 brd 172.20.45.255 scope global d0</code></pre>
+
+<h2>Ejercicio 4. La máscara mínima para 500 equipos</h2>
+<p><strong>Solución:</strong> busca la potencia de 2 que, menos 2, llegue a 500. Con /24 caben 254 (no basta); con <strong>/23 (255.255.254.0)</strong> caben 510.</p>
+
+<h2>Ejercicio 5. ¿Pertenece la IP a la red?</h2>
+<p><strong>Enunciado:</strong> ¿están 172.20.39.200 y 172.20.40.7 dentro de 172.20.36.0/22?</p>
+<p><strong>Solución:</strong> una /22 avanza de 4 en 4 en el tercer octeto, así que la red va de 172.20.36.0 - 172.20.39.255. 172.20.39.200 <strong>sí</strong> pertenece; 172.20.40.7 <strong>no</strong> (está en la /22 siguiente).</p>
+
+<h2>Ejercicio 6. VLSM: repartir una /24 entre departamentos</h2>
+<p><strong>Enunciado:</strong> reparte 192.168.50.0/24 entre oficina (100 equipos), atención al público (50 equipos), servidores (20 equipos), enlace WAN (2 equipos), sin desperdiciar más de lo necesario.</p>
+<p><strong>Método:</strong> ordena de mayor a menor y asigna a cada uno la máscara más pequeña en la que quepa, empezando justo donde terminó el anterior. Así nunca se solapan.</p>
+<table><thead><tr><th>Departamento</th><th>Pide</th><th>Subred</th><th>Máscara</th><th>Útiles</th><th>Difusión</th></tr></thead>
+<tbody><tr><td>Oficina</td><td>100</td><td>192.168.50.0/25</td><td>255.255.255.128</td><td>126</td><td>192.168.50.127</td></tr><tr><td>Atención al público</td><td>50</td><td>192.168.50.128/26</td><td>255.255.255.192</td><td>62</td><td>192.168.50.191</td></tr><tr><td>Servidores</td><td>20</td><td>192.168.50.192/27</td><td>255.255.255.224</td><td>30</td><td>192.168.50.223</td></tr><tr><td>Enlace WAN</td><td>2</td><td>192.168.50.224/30</td><td>255.255.255.252</td><td>2</td><td>192.168.50.227</td></tr></tbody></table>
+<p>Queda libre 192.168.50.228 - 192.168.50.255 para crecer. Comprobado: ninguna subred se solapa con otra y todas están dentro de 192.168.50.0/24.</p>
+
+<h2>Ejercicio 7. Sumarizar rutas</h2>
+<p><strong>Enunciado:</strong> un router tiene rutas a 10.8.4.0/24, 10.8.5.0/24, 10.8.6.0/24, 10.8.7.0/24. ¿Qué única ruta las resume?</p>
+<p><strong>Solución:</strong> son 4 redes /24 consecutivas que empiezan en un múltiplo de 4 (el 4), así que caben exactamente en una /22: <strong>10.8.4.0/22</strong>. Si empezaran en 5, no se podría resumir en una sola ruta sin incluir redes ajenas.</p>
+
+<h2>Ejercicio 8. Máscara comodín (wildcard) para ACL y OSPF</h2>
+<p><strong>Solución:</strong> la wildcard es 255.255.255.255 menos la máscara. Para 172.20.40.0/21 (máscara 255.255.248.0) es <strong>0.0.7.255</strong>.</p>
+
+<h2>Trucos para el examen</h2>
+<ul>
+<li>Apréndete la tabla de saltos: del /17 al /24 el tercer octeto avanza de 128, 64, 32, 16, 8, 4, 2 y 1; del /25 al /30 el cuarto octeto avanza de 128, 64, 32, 16, 8 y 4.</li>
+<li>Comprueba siempre que la red que das es múltiplo del salto: 172.20.44.0/23 sí (44 es par); 172.20.45.0/23 no es una red, es parte de la anterior.</li>
+<li>Si te piden «direcciones» son todas; si piden «equipos» o «hosts», resta 2 (salvo /31 y /32, que no suelen salir).</li>
+</ul>
+
+<section class="oferta">
+<h2>Ponlo a prueba en un supuesto completo, gratis</h2>
+<p>El supuesto n.º 1 de los bloques II y IV tiene 20 preguntas y 3 de reserva, con cada solución comprobada en máquina y explicada. Sin registrarte.</p>
+<p><a class="boton" href="../supuesto-01/" data-goatcounter-click="guia-subnetting-a-supuesto">Hacer el supuesto n.º 1</a></p>
+<p class="nota">¿Quieres que te avisemos cuando salgan más supuestos comprobados? <a href="../lista/" data-goatcounter-click="guia-subnetting-a-lista">Apúntate a la lista de espera</a> (solo un email, sin spam y te das de baja cuando quieras).</p>
+</section>
+<h2>Otras guías del supuesto</h2>
+<ul><li><a href="../../tai/comandos-linux-red/">Órdenes de Linux de red que caen en el supuesto</a></li><li><a href="../../tai/puertos-y-protocolos-seguros/">Puertos y protocolos seguros: tabla comprobada</a></li><li><a href="../como-es-el-supuesto-practico/">Cómo es el supuesto práctico según el BOE</a></li></ul>
+
+
+</main>
+<footer>
+<p>Material original de elaboración propia. No es material oficial del INAP ni de ningún fabricante, y no promete aprobar nada.
+Contenido con licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>.</p>
+<p><a href="../../aviso-legal/">Aviso legal</a> · <a href="../../privacidad/">Privacidad</a> · Esta web no usa cookies.</p>
+</footer>
+</body>
+</html>
