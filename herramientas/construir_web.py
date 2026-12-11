@@ -18,6 +18,7 @@ DOCS = RAIZ / "docs"
 # ---------------------------------------------------------------- configuración
 CONFIG = {
     "sitio": "Prácticas comprobadas",
+    "url": "https://izanmj1025-boop.github.io/practicas-sistemas-redes/",
     "lema": "Redes y sistemas en español, con cada respuesta probada en máquina",
     # Datos que hay que rellenar antes de publicar la web
     "goatcounter": "https://practicascomprobadas.goatcounter.com/count",        # p. ej. "https://NOMBRE.goatcounter.com/count"
@@ -32,10 +33,26 @@ CONFIG = {
 }
 
 
+PAGINAS = []
+
+
+def mapa_del_sitio():
+    """sitemap.xml para Search Console (las listas de espera no se indexan)."""
+    hoy = __import__("datetime").date.today().isoformat()
+    urls = [u for u in PAGINAS if "/lista/" not in u]
+    (DOCS / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"<url><loc>{u}</loc><lastmod>{hoy}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+    # robots.txt no sirve en un subdirectorio de github.io: las listas llevan noindex en su <head>
+
+
 def pagina(ruta, titulo, descripcion, cuerpo):
     verificacion = (f'\n<meta name="google-site-verification" content="{CONFIG["search_console"]}">'
                     if CONFIG["search_console"] and ruta == "index.html" else "")
     nivel = len(Path(ruta).parts) - 1
+    url_pagina = CONFIG["url"] + ruta.removesuffix("index.html")
+    PAGINAS.append(url_pagina)
+    noindex = '\n<meta name="robots" content="noindex">' if "/lista/" in ruta else ""
     raiz = "../" * nivel or "./"
     analitica = (f'<script data-goatcounter="{CONFIG["goatcounter"]}" async src="//gc.zgo.at/count.js"></script>'
                  if CONFIG["goatcounter"] else "<!-- analítica pendiente: falta la URL de GoatCounter -->")
@@ -46,6 +63,13 @@ def pagina(ruta, titulo, descripcion, cuerpo):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(titulo)} · {CONFIG['sitio']}</title>
 <meta name="description" content="{html.escape(descripcion)}">{verificacion}
+<link rel="canonical" href="{url_pagina}">{noindex}
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="{CONFIG['sitio']}">
+<meta property="og:title" content="{html.escape(titulo)}">
+<meta property="og:description" content="{html.escape(descripcion)}">
+<meta property="og:url" content="{url_pagina}">
 <link rel="stylesheet" href="{raiz}estilos.css">
 {analitica}
 </head>
@@ -250,7 +274,7 @@ def descargas():
 
 def main():
     shutil.copy(RAIZ / "herramientas" / "estilos.css", DOCS / "estilos.css")
-    portada(); tai(); fp(); supuesto_paginas(); legales(); erratas(); descargas()
+    portada(); tai(); fp(); supuesto_paginas(); legales(); erratas(); descargas(); mapa_del_sitio()
     faltan = [k for k in ("goatcounter", "tally_tai", "tally_fp") if not CONFIG[k]]
     faltan += [k for k in ("responsable", "email") if CONFIG[k].startswith("[")]
     print("Web construida en docs/.", "PENDIENTE antes de publicar: " + ", ".join(faltan) if faltan else "Lista para publicar.")
