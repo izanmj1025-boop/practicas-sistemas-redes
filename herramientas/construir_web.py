@@ -24,7 +24,7 @@ CONFIG = {
     "tally_tai": "",            # URL del formulario de lista de espera TAI
     "tally_fp": "",             # URL del formulario de lista de espera FP
     "responsable": "[NOMBRE Y APELLIDOS DEL RESPONSABLE]",
-    "email": "[EMAIL DE CONTACTO]",
+    "email": "practicascomprobadas@proton.me",
     "search_console": "",      # código de verificación (meta google-site-verification) para el bucle semanal
     "nif": "[NIF]",
     "domicilio": "[DOMICILIO: CALLE, NÚMERO, CÓDIGO POSTAL Y LOCALIDAD]",
