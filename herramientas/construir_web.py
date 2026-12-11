@@ -223,7 +223,15 @@ def supuesto_paginas():
          "Soluciones del supuesto práctico n.º 1 del TAI con la orden ejecutada y su salida real en cada respuesta.")]:
         texto = (base / origen).read_text()
         texto = texto.replace("`soluciones.md`", "[la página de soluciones](../soluciones-01/)")
-        pagina(ruta, titulo, desc, md_a_html(texto))
+        cuerpo = md_a_html(texto)
+        if origen == "supuesto.md":
+            cuerpo += (f'<div class="solo-imprimir"><h2>Soluciones y más supuestos</h2>'
+                       f'<p>Soluciones con la orden ejecutada y su salida real: {CONFIG["url"]}tai/soluciones-01/</p>'
+                       f'<p>Más material para el supuesto práctico del TAI: {CONFIG["url"]}tai/</p>'
+                       f'<p>Erratas y dudas: {CONFIG["email"]}</p></div>'
+                       '<p><a class="boton secundario" href="../../descargas/supuesto-tai-01.pdf" '
+                       'data-goatcounter-click="descarga-pdf-tai-01">Descargar en PDF</a></p>')
+        pagina(ruta, titulo, desc, cuerpo)
 
 
 def erratas():

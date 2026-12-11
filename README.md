@@ -41,3 +41,8 @@ Si encuentras un error, abre una *issue*. La lista está en la web, en /erratas/
 - Scripts y código: [MIT](LICENSE).
 
 Los supuestos usan organismos y datos ficticios y no reproducen exámenes oficiales. Este material no usa Cisco Packet Tracer ni contenido de Cisco Networking Academy.
+
+## PDF del supuesto
+
+`docs/descargas/supuesto-tai-01.pdf` se genera imprimiendo la página con Chrome sin cabecera:
+`google-chrome --headless=new --no-pdf-header-footer --print-to-pdf=docs/descargas/supuesto-tai-01.pdf http://127.0.0.1:8000/tai/supuesto-01/` (sirviendo `docs/` con `python3 -m http.server`). Regénéralo si cambia el supuesto.

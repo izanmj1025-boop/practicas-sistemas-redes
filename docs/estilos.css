@@ -60,3 +60,13 @@ blockquote { margin: 1rem 0; padding: .5rem 1rem; border-left: 4px solid var(--b
 @media (max-width: 640px) { .ejemplo pre, .ejemplo-fp { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; } }
 .oferta .puertas .puerta h2 { font-size: 1.05rem; }
 .oferta .puerta .precio { font-size: 1.4rem; margin: .5rem 0 .25rem; color: var(--texto); }
+/* Impresión y PDF: sin cabecera ni botones, código que se parte en líneas. */
+@media print {
+  header nav, .boton, footer p:last-child { display: none; }
+  body { font-size: 11pt; color: #000; background: #fff; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f4f4; color: #000; border: 1px solid #ccc; }
+  a { color: #000; }
+  h2, h3 { break-after: avoid; }
+}
+.solo-imprimir { display: none; }
+@media print { .solo-imprimir { display: block; border-top: 2px solid #000; margin-top: 1.5rem; } }
