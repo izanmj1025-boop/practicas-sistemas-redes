@@ -45,4 +45,4 @@ Los supuestos usan organismos y datos ficticios y no reproducen exámenes oficia
 ## PDF del supuesto
 
 `docs/descargas/supuesto-tai-01.pdf` se genera imprimiendo la página con Chrome sin cabecera:
-`google-chrome --headless=new --no-pdf-header-footer --print-to-pdf=docs/descargas/supuesto-tai-01.pdf http://127.0.0.1:8000/tai/supuesto-01/` (sirviendo `docs/` con `python3 -m http.server`). Regénéralo si cambia el supuesto.
+`google-chrome --headless=new --no-pdf-header-footer --print-to-pdf=docs/descargas/supuesto-tai-01.pdf http://127.0.0.1:8000/tai/supuesto-01/` (sirviendo `docs/` con `python3 -m http.server`). Regenéralo si cambia el supuesto.

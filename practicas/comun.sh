@@ -49,6 +49,22 @@ enlazar() {  # enlazar equipoA interfazA equipoB interfazB  (un cable)
   ip -n "$(ns "$3")" link set "$4" up
 }
 
+arrancar_frr() {  # arrancar_frr equipo demonio...  (FRRouting propio de ese equipo, sin configuración de enrutamiento)
+  local n="$1" d dir; shift
+  dir="/etc/frr/$(ns "$n")"
+  mkdir -p "$dir" "/var/run/frr/$(ns "$n")" "$ESTADO"
+  printf 'hostname %s\nlog file %s/frr-%s.log\nservice integrated-vtysh-config\n!\n' "$n" "$ESTADO" "$n" > "$dir/frr.conf"
+  : > "$dir/vtysh.conf"
+  touch "$ESTADO/frr-$n.log"
+  chown -R frr:frr "$dir" "/var/run/frr/$(ns "$n")" "$ESTADO/frr-$n.log" 2>/dev/null
+  for d in zebra "$@"; do
+    en "$n" "/usr/lib/frr/$d" -N "$(ns "$n")" -d -F traditional -f "$dir/frr.conf" \
+      -i "/var/run/frr/$(ns "$n")/$d.pid" >/dev/null 2>&1 || error "No se pudo arrancar $d en $n"
+    [ "$d" = zebra ] && sleep 0.5
+  done
+}
+vtysh_en() { local n="$1"; shift; vtysh -N "$(ns "$n")" "$@" 2>/dev/null; }  # vtysh_en equipo -c "orden"
+
 fijar_mac() { ip -n "$(ns "$1")" link set dev "$2" address "$3"; }  # fijar_mac equipo interfaz mac
 
 en() {  # en equipo orden...  (ejecuta una orden dentro de un equipo)

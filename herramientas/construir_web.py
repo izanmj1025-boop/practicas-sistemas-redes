@@ -175,7 +175,7 @@ num   pkts bytes target     prot opt in     out     source               destina
 
 def fp():
     pagina("fp/index.html", "Prácticas Linux de redes con autocorrección",
-           "Prácticas Linux de redes para SMR y ASIR que se corrigen solas: rutas estáticas, VLAN y más.", """
+           "Prácticas Linux de redes para SMR y ASIR que se corrigen solas: rutas estáticas, VLAN, OSPF y más.", """
 <h1>Prácticas Linux de redes que se corrigen solas</h1>
 <p class="entradilla">Para SMR y ASIR. Cada práctica monta una red virtual dentro de tu Linux (sin máquinas virtuales extra) y un script te corrige con pistas: <code>sudo ./lab.sh comprobar</code>.</p>
 <p class="nota">Salida real de <code>comprobar</code> con un error a propósito: a r3 le falta la ruta por defecto (fragmento).</p>
@@ -196,12 +196,13 @@ Resultado: 17 de 22 comprobaciones superadas. Nota orientativa: 7.7 / 10</pre>
 <ul>
 <li><strong>Práctica 1.</strong> Enrutamiento estático entre dos sedes.</li>
 <li><strong>Práctica 2.</strong> VLAN 802.1Q y enrutamiento entre VLAN.</li>
+<li><strong>Práctica 3.</strong> OSPF de área única entre tres sedes, con FRRouting (incluye una avería para ver cómo OSPF busca otro camino).</li>
 </ul>
 <p><a class="boton" href="../descargas/practicas-linux.zip" data-goatcounter-click="descarga-fp">Descargar las prácticas (zip)</a></p>
 <p class="nota">Probadas en Ubuntu 24.04. Necesitas un Linux con permisos de administrador (VirtualBox, PC o WSL2).</p>
 <section class="oferta">
 <h2>Pack de 40 prácticas Linux de redes y servicios</h2>
-<ul><li>OSPF, DHCP, DNS, NAT, cortafuegos, servicios y más.</li><li>Todas con autocorrección, solución explicada y errores típicos.</li></ul>
+<ul><li>OSPF multiárea, DHCP, DNS, NAT, cortafuegos, servicios y más.</li><li>Todas con autocorrección, solución explicada y errores típicos.</li></ul>
 <p><a class="boton" href="lista/" data-goatcounter-click="lo-quiero-fp">Lo quiero</a></p>
 </section>
 """)
