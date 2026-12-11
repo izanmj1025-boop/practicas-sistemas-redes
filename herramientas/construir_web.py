@@ -21,7 +21,7 @@ CONFIG = {
     "lema": "Redes y sistemas en español, con cada respuesta probada en máquina",
     # Datos que hay que rellenar antes de publicar la web
     "goatcounter": "",          # p. ej. "https://NOMBRE.goatcounter.com/count"
-    "tally_tai": "",            # URL del formulario de lista de espera TAI
+    "tally_tai": "https://tally.so/r/jeBboY",            # URL del formulario de lista de espera TAI
     "tally_fp": "",             # URL del formulario de lista de espera FP
     "responsable": "[NOMBRE Y APELLIDOS DEL RESPONSABLE]",
     "email": "practicascomprobadas@proton.me",
