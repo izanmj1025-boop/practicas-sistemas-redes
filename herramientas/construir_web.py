@@ -22,7 +22,7 @@ CONFIG = {
     # Datos que hay que rellenar antes de publicar la web
     "goatcounter": "",          # p. ej. "https://NOMBRE.goatcounter.com/count"
     "tally_tai": "https://tally.so/r/jeBboY",            # URL del formulario de lista de espera TAI
-    "tally_fp": "",             # URL del formulario de lista de espera FP
+    "tally_fp": "https://tally.so/r/Z9doa5",             # URL del formulario de lista de espera FP
     "responsable": "[NOMBRE Y APELLIDOS DEL RESPONSABLE]",
     "email": "practicascomprobadas@proton.me",
     "search_console": "",      # código de verificación (meta google-site-verification) para el bucle semanal
