@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        practica: [01-rutas-estaticas, 02-vlan, 03-ospf, 04-dhcp, 05-dns]
+        practica: [01-rutas-estaticas, 02-vlan, 03-ospf, 04-dhcp, 05-dns, 06-nat]
     steps:
       - uses: actions/checkout@v4
       - name: Instalar dependencias sin arrancar servicios

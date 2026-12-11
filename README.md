@@ -9,7 +9,7 @@ La regla de la casa: **nada se publica sin comprobarlo en una máquina**. Cada r
 | Carpeta | Contenido |
 |---|---|
 | `tai/supuesto-01/` | Supuesto n.º 1 (20 preguntas + 3 de reserva). `datos.py` tiene las preguntas, `verificar.py` las comprueba en máquina y guarda `evidencias/`, `generar.py` escribe `supuesto.md`, `soluciones.md` y `verificacion.md`. |
-| `practicas/` | Prácticas Linux en *network namespaces*: 01 rutas estáticas y 02 VLAN 802.1Q. Cada una tiene `lab.sh`, `enunciado.md`, `solucion.md`, `errores-tipicos.md` y `verificacion.md`. |
+| `practicas/` | Prácticas Linux en *network namespaces*: 01 rutas estáticas, 02 VLAN 802.1Q, 03 OSPF, 04 DHCP con relay, 05 DNS con BIND y 06 NAT y cortafuegos. Cada una tiene `lab.sh`, `enunciado.md`, `solucion.md`, `errores-tipicos.md` y `verificacion.md`. |
 | `herramientas/` | `probar_solucion.py` (prueba una práctica de punta a punta) y `construir_web.py` (genera la web en `docs/`). |
 | `docs/` | Web estática generada. No se edita a mano. |
 

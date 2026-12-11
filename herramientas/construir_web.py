@@ -246,12 +246,15 @@ Resultado: 17 de 22 comprobaciones superadas. Nota orientativa: 7.7 / 10</pre>
 <li><strong>Práctica 1.</strong> Enrutamiento estático entre dos sedes.</li>
 <li><strong>Práctica 2.</strong> VLAN 802.1Q y enrutamiento entre VLAN.</li>
 <li><strong>Práctica 3.</strong> OSPF de área única entre tres sedes, con FRRouting (incluye una avería para ver cómo OSPF busca otro camino).</li>
+<li><strong>Práctica 4.</strong> Servidor DHCP con isc-dhcp-server: rangos, opciones, reserva por MAC y agente relay para otra red.</li>
+<li><strong>Práctica 5.</strong> DNS con BIND: zona directa e inversa, servidor secundario con transferencia de zona y dos medidas de seguridad.</li>
+<li><strong>Práctica 6.</strong> NAT y cortafuegos con iptables: salida a Internet, publicar un servidor interno (DNAT) y política DROP con estado.</li>
 </ul>
 <p><a class="boton" href="../descargas/practicas-linux.zip" data-goatcounter-click="descarga-fp">Descargar las prácticas (zip)</a></p>
 <p class="nota">Probadas en Ubuntu 24.04. Necesitas un Linux con permisos de administrador (VirtualBox, PC o WSL2).</p>
 <section class="oferta">
 <h2>Pack de 40 prácticas Linux de redes y servicios</h2>
-<ul><li>OSPF multiárea, DHCP, DNS, NAT, cortafuegos, servicios y más.</li><li>Todas con autocorrección, solución explicada y errores típicos.</li></ul>
+<ul><li>OSPF multiárea, cortafuegos, servicios y más.</li><li>Todas con autocorrección, solución explicada y errores típicos.</li></ul>
 <p><a class="boton" href="lista/" data-goatcounter-click="lo-quiero-fp">Lo quiero</a></p>
 </section>
 """)
