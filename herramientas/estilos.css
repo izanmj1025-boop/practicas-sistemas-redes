@@ -58,3 +58,5 @@ blockquote { margin: 1rem 0; padding: .5rem 1rem; border-left: 4px solid var(--b
 }
 /* En el móvil, los ejemplos de la portada se parten en líneas para que se lea la salida entera. */
 @media (max-width: 640px) { .ejemplo pre, .ejemplo-fp { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; } }
+.oferta .puertas .puerta h2 { font-size: 1.05rem; }
+.oferta .puerta .precio { font-size: 1.4rem; margin: .5rem 0 .25rem; color: var(--texto); }

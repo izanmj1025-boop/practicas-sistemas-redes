@@ -25,12 +25,15 @@ CONFIG = {
     "tally_fp": "",             # URL del formulario de lista de espera FP
     "responsable": "[NOMBRE Y APELLIDOS DEL RESPONSABLE]",
     "email": "[EMAIL DE CONTACTO]",
+    "search_console": "",      # código de verificación (meta google-site-verification) para el bucle semanal
     "nif": "[NIF]",
     "domicilio": "[DOMICILIO: CALLE, NÚMERO, CÓDIGO POSTAL Y LOCALIDAD]",
 }
 
 
 def pagina(ruta, titulo, descripcion, cuerpo):
+    verificacion = (f'\n<meta name="google-site-verification" content="{CONFIG["search_console"]}">'
+                    if CONFIG["search_console"] and ruta == "index.html" else "")
     nivel = len(Path(ruta).parts) - 1
     raiz = "../" * nivel or "./"
     analitica = (f'<script data-goatcounter="{CONFIG["goatcounter"]}" async src="//gc.zgo.at/count.js"></script>'
@@ -41,7 +44,7 @@ def pagina(ruta, titulo, descripcion, cuerpo):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(titulo)} · {CONFIG['sitio']}</title>
-<meta name="description" content="{html.escape(descripcion)}">
+<meta name="description" content="{html.escape(descripcion)}">{verificacion}
 <link rel="stylesheet" href="{raiz}estilos.css">
 {analitica}
 </head>
@@ -72,8 +75,13 @@ def boton_lista(oferta):
     url = CONFIG[f"tally_{oferta}"]
     if not url:
         return '<p class="aviso">Formulario pendiente de crear.</p>'
-    return (f'<p><a class="boton" href="{url}?oferta={oferta}" '
-            f'data-goatcounter-click="alta-{oferta}">Apuntarme a la lista de espera</a></p>')
+    return (f'<p><a class="boton" id="alta" href="{url}?oferta={oferta}" '
+            f'data-goatcounter-click="alta-{oferta}">Apuntarme a la lista de espera</a></p>\n'
+            # Pasa a Tally la oferta concreta que se pulsó (p. ej. ?oferta=tai-pack) y el origen (?ref=)
+            '<script>(function(){var q=new URLSearchParams(location.search),a=document.getElementById("alta");'
+            'var o=q.get("oferta"),r=q.get("ref")||document.referrer;if(!a)return;var u=new URL(a.href);'
+            'if(o){u.searchParams.set("oferta",o);a.dataset.goatcounterClick="alta-"+o;}'
+            'if(r){u.searchParams.set("origen",r.slice(0,80));}a.href=u.toString();})();</script>')
 
 
 # ---------------------------------------------------------------- páginas
@@ -114,21 +122,25 @@ num   pkts bytes target     prot opt in     out     source               destina
 <a class="boton secundario" href="soluciones-01/">Ver soluciones</a></p>
 
 <section class="oferta">
-<h2>Pack de 10 supuestos de los bloques II y IV</h2>
-<ul>
-<li>10 supuestos como este: 200 preguntas más las de reserva.</li>
-<li>Cada respuesta comprobada ejecutando órdenes reales, con la salida a la vista.</li>
-<li>Explicación de por qué fallan las otras tres opciones.</li>
-<li>Canal de dudas y fe de erratas pública.</li>
-</ul>
-<p class="precio">19 €</p>
-<p><a class="boton" href="lista/" data-goatcounter-click="lo-quiero-tai">Lo quiero</a></p>
+<h2>¿Qué te ayudaría más a preparar el supuesto?</h2>
+<p>Estamos preparando más material. Pulsa el que te interese: así sabemos qué hacer primero. Nada está a la venta todavía.</p>
+<div class="puertas">
+<div class="puerta"><h2>Pack de 10 supuestos</h2><p>200 preguntas de los bloques II y IV, cada respuesta comprobada en máquina, con la salida a la vista y por qué fallan las otras opciones.</p>
+<p class="precio">19 €</p><p><a class="boton" href="lista/?oferta=tai-pack" data-goatcounter-click="lo-quiero-tai-pack">Me interesa</a></p></div>
+<div class="puerta"><h2>Supuestos sueltos</h2><p>Elige solo los temas que te cuestan (cortafuegos, DNS, RAID, SQL...). Un supuesto de 20 preguntas.</p>
+<p class="precio">3 € cada uno</p><p><a class="boton" href="lista/?oferta=tai-suelto" data-goatcounter-click="lo-quiero-tai-suelto">Me interesa</a></p></div>
+<div class="puerta"><h2>Simulador con corrección</h2><p>Haz el supuesto en la web con el reloj del examen y la penalización de −1/3, y ve tu nota y tus fallos al momento.</p>
+<p class="precio">9 € hasta el examen</p><p><a class="boton" href="lista/?oferta=tai-simulador" data-goatcounter-click="lo-quiero-tai-simulador">Me interesa</a></p></div>
+<div class="puerta"><h2>Dudas resueltas por escrito</h2><p>Manda tu duda de los bloques II y IV y recibe la respuesta comprobada en máquina en menos de 48 horas.</p>
+<p class="precio">9 € al mes</p><p><a class="boton" href="lista/?oferta=tai-dudas" data-goatcounter-click="lo-quiero-tai-dudas">Me interesa</a></p></div>
+</div>
+<p class="nota">Los precios son orientativos. En la lista de espera te preguntamos cuánto pagarías tú.</p>
 </section>
 """)
     pagina("tai/lista/index.html", "Lista de espera: pack de supuestos TAI",
            "Apúntate a la lista de espera del pack de supuestos del TAI.", f"""
 <h1>Todavía no está a la venta</h1>
-<p class="entradilla">El pack de 10 supuestos se está preparando para que esté listo antes de mediados de enero. Si te apuntas, te aviso por email cuando salga, con un <strong>30 % de descuento</strong> para la lista.</p>
+<p class="entradilla">Lo estamos preparando para que esté listo antes de mediados de enero. Si te apuntas, te aviso por email cuando salga, con un <strong>30 % de descuento</strong> para la lista.</p>
 <p class="nota">Solo saldrá si hay interés suficiente. Si no sale, te lo diré por email y borraré tus datos.</p>
 {boton_lista('tai')}
 <p>Mientras tanto, el <a href="../supuesto-01/">supuesto n.º 1</a> es gratis y completo.</p>
