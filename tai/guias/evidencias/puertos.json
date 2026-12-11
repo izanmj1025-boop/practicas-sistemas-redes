@@ -1,0 +1,327 @@
+{
+ "entorno": {
+  "fecha": "2026-12-11",
+  "sistema": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "iproute2": "ip utility, iproute2-6.1.0, libbpf 1.3.0",
+  "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "nc": "OpenBSD netcat",
+  "tar": "tar (GNU tar) 1.35",
+  "tcpdump": "tcpdump version 4.99.4"
+ },
+ "ejemplos": [
+  {
+   "id": "tabla",
+   "filas": [
+    {
+     "servicio": "ftp-data",
+     "puerto": 20,
+     "proto": "tcp",
+     "nombre": "FTP (datos, modo activo)",
+     "seguro": false,
+     "getent": "ftp-data              20/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "ftp",
+     "puerto": 21,
+     "proto": "tcp",
+     "nombre": "FTP (control)",
+     "seguro": false,
+     "getent": "ftp                   21/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "ssh",
+     "puerto": 22,
+     "proto": "tcp",
+     "nombre": "SSH, SCP y SFTP",
+     "seguro": true,
+     "getent": "ssh                   22/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "telnet",
+     "puerto": 23,
+     "proto": "tcp",
+     "nombre": "Telnet",
+     "seguro": false,
+     "getent": "telnet                23/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "smtp",
+     "puerto": 25,
+     "proto": "tcp",
+     "nombre": "SMTP entre servidores",
+     "seguro": false,
+     "getent": "smtp                  25/tcp mail",
+     "ok": true
+    },
+    {
+     "servicio": "domain",
+     "puerto": 53,
+     "proto": "udp",
+     "nombre": "DNS",
+     "seguro": false,
+     "getent": "domain                53/udp",
+     "ok": true
+    },
+    {
+     "servicio": "bootps",
+     "puerto": 67,
+     "proto": "udp",
+     "nombre": "DHCP (servidor)",
+     "seguro": false,
+     "getent": "bootps                67/udp",
+     "ok": true
+    },
+    {
+     "servicio": "bootpc",
+     "puerto": 68,
+     "proto": "udp",
+     "nombre": "DHCP (cliente)",
+     "seguro": false,
+     "getent": "bootpc                68/udp",
+     "ok": true
+    },
+    {
+     "servicio": "tftp",
+     "puerto": 69,
+     "proto": "udp",
+     "nombre": "TFTP",
+     "seguro": false,
+     "getent": "tftp                  69/udp",
+     "ok": true
+    },
+    {
+     "servicio": "http",
+     "puerto": 80,
+     "proto": "tcp",
+     "nombre": "HTTP",
+     "seguro": false,
+     "getent": "http                  80/tcp www",
+     "ok": true
+    },
+    {
+     "servicio": "kerberos",
+     "puerto": 88,
+     "proto": "tcp",
+     "nombre": "Kerberos",
+     "seguro": true,
+     "getent": "kerberos              88/tcp kerberos5 krb5 kerberos-sec",
+     "ok": true
+    },
+    {
+     "servicio": "pop3",
+     "puerto": 110,
+     "proto": "tcp",
+     "nombre": "POP3",
+     "seguro": false,
+     "getent": "pop3                  110/tcp pop-3",
+     "ok": true
+    },
+    {
+     "servicio": "ntp",
+     "puerto": 123,
+     "proto": "udp",
+     "nombre": "NTP",
+     "seguro": false,
+     "getent": "ntp                   123/udp",
+     "ok": true
+    },
+    {
+     "servicio": "imap2",
+     "puerto": 143,
+     "proto": "tcp",
+     "nombre": "IMAP",
+     "seguro": false,
+     "getent": "imap2                 143/tcp imap",
+     "ok": true
+    },
+    {
+     "servicio": "snmp",
+     "puerto": 161,
+     "proto": "udp",
+     "nombre": "SNMP",
+     "seguro": false,
+     "getent": "snmp                  161/udp",
+     "ok": true
+    },
+    {
+     "servicio": "ldap",
+     "puerto": 389,
+     "proto": "tcp",
+     "nombre": "LDAP",
+     "seguro": false,
+     "getent": "ldap                  389/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "https",
+     "puerto": 443,
+     "proto": "tcp",
+     "nombre": "HTTPS",
+     "seguro": true,
+     "getent": "https                 443/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "microsoft-ds",
+     "puerto": 445,
+     "proto": "tcp",
+     "nombre": "SMB (carpetas compartidas de Windows)",
+     "seguro": false,
+     "getent": "microsoft-ds          445/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "submissions",
+     "puerto": 465,
+     "proto": "tcp",
+     "nombre": "Envío de correo con TLS directo (SMTPS)",
+     "seguro": true,
+     "getent": "submissions           465/tcp ssmtp smtps urd",
+     "ok": true
+    },
+    {
+     "servicio": "syslog",
+     "puerto": 514,
+     "proto": "udp",
+     "nombre": "Syslog",
+     "seguro": false,
+     "getent": "syslog                514/udp",
+     "ok": true
+    },
+    {
+     "servicio": "submission",
+     "puerto": 587,
+     "proto": "tcp",
+     "nombre": "Envío de correo (STARTTLS)",
+     "seguro": true,
+     "getent": "submission            587/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "ldaps",
+     "puerto": 636,
+     "proto": "tcp",
+     "nombre": "LDAPS",
+     "seguro": true,
+     "getent": "ldaps                 636/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "domain-s",
+     "puerto": 853,
+     "proto": "tcp",
+     "nombre": "DNS sobre TLS",
+     "seguro": true,
+     "getent": "domain-s              853/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "ftps",
+     "puerto": 990,
+     "proto": "tcp",
+     "nombre": "FTPS implícito",
+     "seguro": true,
+     "getent": "ftps                  990/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "imaps",
+     "puerto": 993,
+     "proto": "tcp",
+     "nombre": "IMAPS",
+     "seguro": true,
+     "getent": "imaps                 993/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "pop3s",
+     "puerto": 995,
+     "proto": "tcp",
+     "nombre": "POP3S",
+     "seguro": true,
+     "getent": "pop3s                 995/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "openvpn",
+     "puerto": 1194,
+     "proto": "udp",
+     "nombre": "OpenVPN",
+     "seguro": true,
+     "getent": "openvpn               1194/udp",
+     "ok": true
+    },
+    {
+     "servicio": "ms-sql-s",
+     "puerto": 1433,
+     "proto": "tcp",
+     "nombre": "Microsoft SQL Server",
+     "seguro": false,
+     "getent": "ms-sql-s              1433/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "radius",
+     "puerto": 1812,
+     "proto": "udp",
+     "nombre": "RADIUS",
+     "seguro": false,
+     "getent": "radius                1812/udp",
+     "ok": true
+    },
+    {
+     "servicio": "mysql",
+     "puerto": 3306,
+     "proto": "tcp",
+     "nombre": "MySQL y MariaDB",
+     "seguro": false,
+     "getent": "mysql                 3306/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "ms-wbt-server",
+     "puerto": 3389,
+     "proto": "tcp",
+     "nombre": "Escritorio remoto (RDP)",
+     "seguro": true,
+     "getent": "ms-wbt-server         3389/tcp",
+     "ok": true
+    },
+    {
+     "servicio": "postgresql",
+     "puerto": 5432,
+     "proto": "tcp",
+     "nombre": "PostgreSQL",
+     "seguro": false,
+     "getent": "postgresql            5432/tcp postgres",
+     "ok": true
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "tls13",
+   "orden": "openssl s_client -connect 127.0.0.1:18443 -brief",
+   "salida": "CONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384",
+   "ok": true
+  },
+  {
+   "id": "tls12-rechazado",
+   "orden": "openssl s_client -connect 127.0.0.1:18443 -tls1_2 -brief",
+   "salida": "40C7A450B07F0000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:../ssl/record/rec_layer_s3.c:1599:SSL alert number 70",
+   "codigo": 1,
+   "ok": true
+  },
+  {
+   "id": "autofirmado",
+   "orden": "openssl x509 -in c.pem -noout -subject -issuer",
+   "salida": "subject=CN = correo.ejemplo.local\nissuer=CN = correo.ejemplo.local",
+   "ok": true
+  }
+ ]
+}

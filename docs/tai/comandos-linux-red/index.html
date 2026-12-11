@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comandos de Linux de red para el supuesto del TAI, comprobados · Prácticas comprobadas</title>
+<meta name="description" content="ip route, ip route get, ss, nc, tcpdump, ip neigh, DROP frente a REJECT y tar: las órdenes de Linux que caen en el supuesto TAI bloque IV, con salida real.">
+<link rel="canonical" href="https://izanmj1025-boop.github.io/practicas-sistemas-redes/tai/comandos-linux-red/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Prácticas comprobadas">
+<meta property="og:title" content="Comandos de Linux de red para el supuesto del TAI, comprobados">
+<meta property="og:description" content="ip route, ip route get, ss, nc, tcpdump, ip neigh, DROP frente a REJECT y tar: las órdenes de Linux que caen en el supuesto TAI bloque IV, con salida real.">
+<meta property="og:url" content="https://izanmj1025-boop.github.io/practicas-sistemas-redes/tai/comandos-linux-red/">
+<link rel="stylesheet" href="../../estilos.css">
+<script data-goatcounter="https://practicascomprobadas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header><a class="marca" href="../../">Prácticas comprobadas</a>
+<nav><a href="../../tai/">Opositores TAI</a><a href="../../fp/">SMR y ASIR</a></nav></header>
+<main>
+
+<h1>Órdenes de Linux de red que caen en el supuesto del TAI</h1>
+<p class="entradilla">Revisado el 11-12-2026. Cada resultado de esta página se ha comprobado ejecutándolo en una máquina Linux (iproute2-6.1.0, OpenSSL 3.0.13 30 Jan 2024); las salidas que ves son reales, solo recortadas. El escenario es una red de prueba con tres máquinas: un servidor web (10.50.1.10), un router y un servidor de base de datos (10.50.2.30) con un servicio escuchando en el puerto 3306.</p>
+
+<h2>Por qué esta página</h2>
+<p>En el supuesto II+IV del examen de mayo de 2026, 7 de las 20 preguntas pedían elegir la orden de Linux adecuada para una tarea (ver rutas, arrancar un servicio con systemd, consultar el cortafuegos, probar un puerto, listar puertos en escucha o hacer una copia con tar) y otras 3 eran órdenes de Docker. También hubo órdenes de Linux en los de 2019, 2023 y 2024 según las transcripciones publicadas (<a href="https://forjatic.es/testic-2/tai-ingreso-libre-oep-2019-segundo-ejercicio-bloque-iv/" rel="nofollow">2019</a>, <a href="https://oposicionesgratis.com/temario/tai/examenes/2023-libre-supuesto-2" rel="nofollow">2023</a>, <a href="https://forjatic.es/testic-2/tai-ingreso-libre-oep-2024-segundo-ejercicio-bloque-iv/" rel="nofollow">2024</a>, <a href="https://oposicionesgratis.com/temario/tai/examenes/2026-libre-A-supuesto-2" rel="nofollow">2026</a>). Las opciones suelen parecerse mucho, así que no basta con «sonarte»: hay que saber qué hace cada una.</p>
+
+<pre class="diagrama"><code>web (10.50.1.10) ──── router (10.50.1.1 | 10.50.2.1) ──── db (10.50.2.30:3306)</code></pre>
+
+<h2>1. Ver la tabla de rutas: <code>ip route</code></h2>
+<p>La orden moderna es <code>ip route</code> (o <code>ip r</code>). <code>route -n</code> y <code>netstat -rn</code> hacen lo mismo, pero vienen del paquete antiguo net-tools, que muchas distribuciones ya no instalan.</p>
+<pre><code>$ ip route
+default via 10.50.1.1 dev eth0 
+10.50.1.0/24 dev eth0 proto kernel scope link src 10.50.1.10</code></pre>
+
+<h2>2. Qué ruta usa de verdad el núcleo para un destino: <code>ip route get</code></h2>
+<p>Si te preguntan por la ruta efectiva (interfaz y siguiente salto) hacia una IP concreta, la respuesta es <code>ip route get IP</code>: el núcleo hace la misma consulta que para un paquete real. Fíjate en «via» (siguiente salto), «dev» (interfaz) y «src» (IP de origen que usará).</p>
+<pre><code>$ ip route get 10.50.2.30
+10.50.2.30 via 10.50.1.1 dev eth0 src 10.50.1.10 uid 0 
+    cache</code></pre>
+
+<h2>3. Qué puertos están en escucha: <code>ss -tlnp</code></h2>
+<p><code>-t</code> TCP, <code>-l</code> solo en escucha, <code>-n</code> números en vez de nombres y <code>-p</code> el proceso (necesita root para ver procesos de otros usuarios). <code>netstat -tlnp</code> es el equivalente antiguo.</p>
+<pre><code>$ ss -tlnp
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      5            0.0.0.0:3306      0.0.0.0:*    users:((&quot;python3&quot;,pid=2495,fd=3))</code></pre>
+
+<h2>4. Probar un puerto TCP sin el cliente de la aplicación: <code>nc -zv</code></h2>
+<p>Para saber si llegas al puerto 3306 sin instalar el cliente de MySQL, basta con abrir una conexión TCP: <code>nc -zv IP PUERTO</code> (<code>-z</code> solo conecta, <code>-v</code> dice el resultado). Un <code>ping</code> no sirve: comprueba ICMP (capa 3), no el puerto (capa 4).</p>
+<pre><code>$ nc -zv -w 2 10.50.2.30 3306
+Connection to 10.50.2.30 3306 port [tcp/mysql] succeeded!
+$ nc -zv -w 2 10.50.2.30 3307
+nc: connect to 10.50.2.30 port 3307 (tcp) failed: Connection refused</code></pre>
+<p>Si no hay <code>nc</code>, bash lo hace solo con su pseudo-fichero <code>/dev/tcp</code>:</p>
+<pre><code>$ timeout 3 bash -c &#x27;&lt;/dev/tcp/10.50.2.30/3306&#x27; &amp;&amp; echo abierto || echo cerrado
+abierto</code></pre>
+
+<h2>5. Ver el saludo en tres pasos con <code>tcpdump</code></h2>
+<p>Capturando en el servidor mientras el web se conecta se ven las tres banderas del establecimiento TCP: SYN (<code>[S]</code>), SYN-ACK (<code>[S.]</code>) y ACK (<code>[.]</code>). <code>-nn</code> evita traducir IP y puertos a nombres.</p>
+<pre><code>$ tcpdump -nn -i eth0 -c 3 &#x27;tcp port 3306&#x27;
+11:28:02.494096 IP 10.50.1.10.57784 &gt; 10.50.2.30.3306: Flags [S]
+11:28:02.494112 IP 10.50.2.30.3306 &gt; 10.50.1.10.57784: Flags [S.]
+11:28:02.494290 IP 10.50.1.10.57784 &gt; 10.50.2.30.3306: Flags [.]</code></pre>
+
+<h2>6. Tabla ARP: <code>ip neigh</code></h2>
+<p>Muestra qué MAC corresponde a cada IP vecina (lo que antes daba <code>arp -n</code>). «REACHABLE» indica que se confirmó hace poco.</p>
+<pre><code>$ ip neigh show dev eth0
+10.50.1.1 lladdr ca:83:d9:a8:34:a8 REACHABLE</code></pre>
+
+<h2>7. Cortafuegos: DROP y REJECT no fallan igual</h2>
+<p>Una pregunta clásica de diagnóstico: si el cortafuegos <strong>descarta</strong> (DROP), el cliente no recibe nada y espera hasta agotar el tiempo; si <strong>rechaza</strong> (REJECT), recibe una respuesta y falla al instante con «Connection refused». Lo comprobamos poniendo cada regla en el router:</p>
+<pre><code># en el router
+iptables -A FORWARD -p tcp --dport 3306 -j DROP
+# en web
+$ nc -zv -w 3 10.50.2.30 3306
+nc: connect to 10.50.2.30 port 3306 (tcp) timed out: Operation now in progress</code></pre>
+<p>Tardó 3.0 s (el límite de espera que le dimos).</p>
+<pre><code># en el router
+iptables -A FORWARD -p tcp --dport 3306 -j REJECT --reject-with tcp-reset
+# en web
+$ nc -zv -w 3 10.50.2.30 3306
+nc: connect to 10.50.2.30 port 3306 (tcp) failed: Connection refused</code></pre>
+<p>Tardó 0.0 s. Por eso «Connection refused» también puede significar «el servicio no está escuchando», como en el ejemplo del puerto 3307: el síntoma es el mismo y hay que mirar <code>ss</code> en el servidor para distinguirlo. En sistemas Red Hat el cortafuegos se gestiona normalmente con <code>firewall-cmd</code> (firewalld), que por debajo usa nftables.</p>
+
+<h2>8. Copia de seguridad .tar.gz y cómo comprobarla</h2>
+<p><code>-c</code> crear, <code>-z</code> comprimir con gzip, <code>-f</code> el nombre del fichero (va justo detrás de la f). Para ver qué contiene sin extraerla, <code>-t</code>; para restaurar, <code>-x</code>. Una copia que no has probado a restaurar no es una copia: nosotros la extrajimos y comparamos el contenido.</p>
+<pre><code>$ tar -czf config_backup.tar.gz srv/app/config/
+$ tar -tzf config_backup.tar.gz
+srv/app/config/
+srv/app/config/app.conf
+srv/app/config/db.conf</code></pre>
+
+<section class="oferta">
+<h2>Ponlo a prueba en un supuesto completo, gratis</h2>
+<p>El supuesto n.º 1 de los bloques II y IV tiene 20 preguntas y 3 de reserva, con cada solución comprobada en máquina y explicada. Sin registrarte.</p>
+<p><a class="boton" href="../supuesto-01/" data-goatcounter-click="guia-comandos-linux-a-supuesto">Hacer el supuesto n.º 1</a></p>
+<p class="nota">¿Quieres que te avisemos cuando salgan más supuestos comprobados? <a href="../lista/" data-goatcounter-click="guia-comandos-linux-a-lista">Apúntate a la lista de espera</a> (solo un email, sin spam y te das de baja cuando quieras).</p>
+</section>
+<h2>Otras guías del supuesto</h2>
+<ul><li><a href="../../tai/subnetting-ejercicios-resueltos/">Subnetting para el supuesto del TAI: 8 ejercicios resueltos</a></li><li><a href="../../tai/puertos-y-protocolos-seguros/">Puertos y protocolos seguros: tabla comprobada</a></li><li><a href="../como-es-el-supuesto-practico/">Cómo es el supuesto práctico según el BOE</a></li></ul>
+
+
+</main>
+<footer>
+<p>Material original de elaboración propia. No es material oficial del INAP ni de ningún fabricante, y no promete aprobar nada.
+Contenido con licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>.</p>
+<p><a href="../../aviso-legal/">Aviso legal</a> · <a href="../../privacidad/">Privacidad</a> · Esta web no usa cookies.</p>
+</footer>
+</body>
+</html>

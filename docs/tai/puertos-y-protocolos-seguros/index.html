@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puertos y protocolos seguros para el TAI: tabla comprobada · Prácticas comprobadas</title>
+<meta name="description" content="Tabla de puertos del TAI comprobada con la IANA (IMAPS 993, POP3S 995, 465 y 587, SFTP y FTPS, RDP, LDAPS) y TLS 1.2 frente a 1.3 con salidas reales de OpenSSL.">
+<link rel="canonical" href="https://izanmj1025-boop.github.io/practicas-sistemas-redes/tai/puertos-y-protocolos-seguros/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Prácticas comprobadas">
+<meta property="og:title" content="Puertos y protocolos seguros para el TAI: tabla comprobada">
+<meta property="og:description" content="Tabla de puertos del TAI comprobada con la IANA (IMAPS 993, POP3S 995, 465 y 587, SFTP y FTPS, RDP, LDAPS) y TLS 1.2 frente a 1.3 con salidas reales de OpenSSL.">
+<meta property="og:url" content="https://izanmj1025-boop.github.io/practicas-sistemas-redes/tai/puertos-y-protocolos-seguros/">
+<link rel="stylesheet" href="../../estilos.css">
+<script data-goatcounter="https://practicascomprobadas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header><a class="marca" href="../../">Prácticas comprobadas</a>
+<nav><a href="../../tai/">Opositores TAI</a><a href="../../fp/">SMR y ASIR</a></nav></header>
+<main>
+
+<h1>Puertos y protocolos seguros para el supuesto del TAI</h1>
+<p class="entradilla">Revisado el 11-12-2026. Cada resultado de esta página se ha comprobado ejecutándolo en una máquina Linux (iproute2-6.1.0, OpenSSL 3.0.13 30 Jan 2024); las salidas que ves son reales, solo recortadas. La tabla de puertos se ha contrastado con el registro de servicios del sistema (<code>/etc/services</code>, que sigue el registro oficial de la IANA) y la parte de TLS, con servidores y clientes reales de OpenSSL.</p>
+
+<h2>Por qué esta página</h2>
+<p>En el supuesto II+IV de mayo de 2026 se preguntó qué puerto estándar de la IANA hay que abrir para IMAP seguro, y las preguntas de puertos, correo seguro y TLS aparecen también en los de 2019, 2023 y 2024 según las transcripciones publicadas (<a href="https://forjatic.es/testic-2/tai-ingreso-libre-oep-2019-segundo-ejercicio-bloque-iv/" rel="nofollow">2019</a>, <a href="https://oposicionesgratis.com/temario/tai/examenes/2023-libre-supuesto-2" rel="nofollow">2023</a>, <a href="https://forjatic.es/testic-2/tai-ingreso-libre-oep-2024-segundo-ejercicio-bloque-iv/" rel="nofollow">2024</a>, <a href="https://oposicionesgratis.com/temario/tai/examenes/2026-libre-A-supuesto-2" rel="nofollow">2026</a>). Es memoria pura, pero con trampas: 465 frente a 587, SFTP frente a FTPS, 993 frente a 995.</p>
+
+<h2>Tabla de puertos (comprobada)</h2>
+<p>«Cifrado» indica si el protocolo va cifrado por sí mismo en ese puerto. El puerto 587 empieza en claro y pasa a cifrado con STARTTLS; lo marcamos como seguro porque es el puerto de envío recomendado hoy.</p>
+<table><thead><tr><th>Puerto</th><th>Protocolo</th><th>Servicio</th><th>Cifrado</th></tr></thead>
+<tbody><tr><td>20</td><td>TCP</td><td>FTP (datos, modo activo)</td><td>No</td></tr><tr><td>21</td><td>TCP</td><td>FTP (control)</td><td>No</td></tr><tr><td>22</td><td>TCP</td><td>SSH, SCP y SFTP</td><td>Sí</td></tr><tr><td>23</td><td>TCP</td><td>Telnet</td><td>No</td></tr><tr><td>25</td><td>TCP</td><td>SMTP entre servidores</td><td>No</td></tr><tr><td>53</td><td>UDP</td><td>DNS</td><td>No</td></tr><tr><td>67</td><td>UDP</td><td>DHCP (servidor)</td><td>No</td></tr><tr><td>68</td><td>UDP</td><td>DHCP (cliente)</td><td>No</td></tr><tr><td>69</td><td>UDP</td><td>TFTP</td><td>No</td></tr><tr><td>80</td><td>TCP</td><td>HTTP</td><td>No</td></tr><tr><td>88</td><td>TCP</td><td>Kerberos</td><td>Sí</td></tr><tr><td>110</td><td>TCP</td><td>POP3</td><td>No</td></tr><tr><td>123</td><td>UDP</td><td>NTP</td><td>No</td></tr><tr><td>143</td><td>TCP</td><td>IMAP</td><td>No</td></tr><tr><td>161</td><td>UDP</td><td>SNMP</td><td>No</td></tr><tr><td>389</td><td>TCP</td><td>LDAP</td><td>No</td></tr><tr><td>443</td><td>TCP</td><td>HTTPS</td><td>Sí</td></tr><tr><td>445</td><td>TCP</td><td>SMB (carpetas compartidas de Windows)</td><td>No</td></tr><tr><td>465</td><td>TCP</td><td>Envío de correo con TLS directo (SMTPS)</td><td>Sí</td></tr><tr><td>514</td><td>UDP</td><td>Syslog</td><td>No</td></tr><tr><td>587</td><td>TCP</td><td>Envío de correo (STARTTLS)</td><td>Sí</td></tr><tr><td>636</td><td>TCP</td><td>LDAPS</td><td>Sí</td></tr><tr><td>853</td><td>TCP</td><td>DNS sobre TLS</td><td>Sí</td></tr><tr><td>990</td><td>TCP</td><td>FTPS implícito</td><td>Sí</td></tr><tr><td>993</td><td>TCP</td><td>IMAPS</td><td>Sí</td></tr><tr><td>995</td><td>TCP</td><td>POP3S</td><td>Sí</td></tr><tr><td>1194</td><td>UDP</td><td>OpenVPN</td><td>Sí</td></tr><tr><td>1433</td><td>TCP</td><td>Microsoft SQL Server</td><td>No</td></tr><tr><td>1812</td><td>UDP</td><td>RADIUS</td><td>No</td></tr><tr><td>3306</td><td>TCP</td><td>MySQL y MariaDB</td><td>No</td></tr><tr><td>3389</td><td>TCP</td><td>Escritorio remoto (RDP)</td><td>Sí</td></tr><tr><td>5432</td><td>TCP</td><td>PostgreSQL</td><td>No</td></tr></tbody></table>
+<p>Comprobado con <code>getent services</code>; por ejemplo:</p>
+<pre><code>$ getent services submissions/tcp
+submissions           465/tcp ssmtp smtps urd
+$ getent services ftps/tcp
+ftps                  990/tcp
+$ getent services imaps/tcp
+imaps                 993/tcp
+$ getent services pop3s/tcp
+pop3s                 995/tcp</code></pre>
+
+<h2>Las cuatro trampas que más se repiten</h2>
+<ol>
+<li><strong>IMAPS 993, POP3S 995.</strong> Truco: en orden alfabético la I va antes que la P, y el 993 antes que el 995. Sin cifrar son el 143 (IMAP) y el 110 (POP3).</li>
+<li><strong>465 frente a 587.</strong> Los dos sirven para que un cliente envíe correo autenticado. El 465 usa TLS desde el primer byte (TLS implícito, «submissions» en la IANA desde el RFC 8314); el 587 empieza en claro y sube a TLS con STARTTLS. El 25 es para el correo entre servidores.</li>
+<li><strong>SFTP no es FTPS.</strong> SFTP es un subsistema de SSH y va por el puerto <strong>22</strong>. FTPS es el FTP de siempre con TLS: implícito en el <strong>990</strong> o explícito en el 21 con la orden AUTH TLS.</li>
+<li><strong>DNS usa UDP y TCP en el 53.</strong> UDP para la mayoría de consultas y TCP para respuestas grandes y transferencias de zona. DNS sobre TLS va por el 853.</li>
+</ol>
+
+<h2>TLS: qué versión se negocia y por qué falla</h2>
+<p>TLS 1.0 y 1.1 están obsoletos desde el RFC 8996 (marzo de 2021); hoy se usa TLS 1.2 y, mejor, 1.3. Lo comprobamos con un servidor de prueba que solo acepta TLS 1.3. Un cliente normal negocia 1.3:</p>
+<pre><code>$ openssl s_client -connect 127.0.0.1:18443 -brief
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384</code></pre>
+<p>Un cliente que solo habla TLS 1.2 recibe la alerta «protocol version» (alerta n.º 70) y no conecta:</p>
+<pre><code>$ openssl s_client -connect 127.0.0.1:18443 -tls1_2 -brief
+40C7A450B07F0000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:../ssl/record/rec_layer_s3.c:1599:SSL alert number 70</code></pre>
+<p>Y un certificado autofirmado se reconoce porque el sujeto y el emisor coinciden; un navegador lo marcará como no confiable salvo que lo instales a mano:</p>
+<pre><code>$ openssl x509 -in c.pem -noout -subject -issuer
+subject=CN = correo.ejemplo.local
+issuer=CN = correo.ejemplo.local</code></pre>
+
+<section class="oferta">
+<h2>Ponlo a prueba en un supuesto completo, gratis</h2>
+<p>El supuesto n.º 1 de los bloques II y IV tiene 20 preguntas y 3 de reserva, con cada solución comprobada en máquina y explicada. Sin registrarte.</p>
+<p><a class="boton" href="../supuesto-01/" data-goatcounter-click="guia-puertos-a-supuesto">Hacer el supuesto n.º 1</a></p>
+<p class="nota">¿Quieres que te avisemos cuando salgan más supuestos comprobados? <a href="../lista/" data-goatcounter-click="guia-puertos-a-lista">Apúntate a la lista de espera</a> (solo un email, sin spam y te das de baja cuando quieras).</p>
+</section>
+<h2>Otras guías del supuesto</h2>
+<ul><li><a href="../../tai/subnetting-ejercicios-resueltos/">Subnetting para el supuesto del TAI: 8 ejercicios resueltos</a></li><li><a href="../../tai/comandos-linux-red/">Órdenes de Linux de red que caen en el supuesto</a></li><li><a href="../como-es-el-supuesto-practico/">Cómo es el supuesto práctico según el BOE</a></li></ul>
+
+
+</main>
+<footer>
+<p>Material original de elaboración propia. No es material oficial del INAP ni de ningún fabricante, y no promete aprobar nada.
+Contenido con licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>.</p>
+<p><a href="../../aviso-legal/">Aviso legal</a> · <a href="../../privacidad/">Privacidad</a> · Esta web no usa cookies.</p>
+</footer>
+</body>
+</html>

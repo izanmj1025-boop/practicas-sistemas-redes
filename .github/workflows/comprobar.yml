@@ -69,3 +69,21 @@ jobs:
         with:
           name: evidencias-supuesto-01
           path: tai/supuesto-01/evidencias/
+
+  guias-tai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependencias
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq iproute2 iptables tcpdump netcat-openbsd openssl python3-markdown
+      - name: Comprobar en máquina cada dato y salida de las guías del TAI
+        run: sudo python3 tai/guias/verificar_guias.py
+      - name: Construir las guías (falla si alguna comprobación no dio OK)
+        run: python3 herramientas/construir_web.py
+      - name: Guardar las evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-guias-tai
+          path: tai/guias/evidencias/

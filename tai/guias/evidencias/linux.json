@@ -1,0 +1,98 @@
+{
+ "entorno": {
+  "fecha": "2026-12-11",
+  "sistema": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "iproute2": "ip utility, iproute2-6.1.0, libbpf 1.3.0",
+  "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "nc": "OpenBSD netcat",
+  "tar": "tar (GNU tar) 1.35",
+  "tcpdump": "tcpdump version 4.99.4"
+ },
+ "ejemplos": [
+  {
+   "id": "ip-route",
+   "orden": "ip route",
+   "salida": "default via 10.50.1.1 dev eth0 \n10.50.1.0/24 dev eth0 proto kernel scope link src 10.50.1.10",
+   "ok": true
+  },
+  {
+   "id": "ip-route-get",
+   "orden": "ip route get 10.50.2.30",
+   "salida": "10.50.2.30 via 10.50.1.1 dev eth0 src 10.50.1.10 uid 0 \n    cache",
+   "ok": true
+  },
+  {
+   "id": "ss-tlnp",
+   "orden": "ss -tlnp",
+   "salida": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      5            0.0.0.0:3306      0.0.0.0:*    users:((\"python3\",pid=2495,fd=3))",
+   "ok": true
+  },
+  {
+   "id": "nc-abierto",
+   "orden": "nc -zv -w 2 10.50.2.30 3306",
+   "salida": "Connection to 10.50.2.30 3306 port [tcp/mysql] succeeded!",
+   "ok": true
+  },
+  {
+   "id": "nc-cerrado",
+   "orden": "nc -zv -w 2 10.50.2.30 3307",
+   "salida": "nc: connect to 10.50.2.30 port 3307 (tcp) failed: Connection refused",
+   "ok": true
+  },
+  {
+   "id": "dev-tcp",
+   "orden": "timeout 3 bash -c '</dev/tcp/10.50.2.30/3306' && echo abierto || echo cerrado",
+   "salida": "abierto",
+   "ok": true
+  },
+  {
+   "id": "tcpdump",
+   "orden": "tcpdump -nn -i eth0 -c 3 'tcp port 3306'",
+   "salida": "11:28:02.494096 IP 10.50.1.10.57784 > 10.50.2.30.3306: Flags [S], seq 2942446734, win 64240, options [mss 1460,sackOK,TS val 3244643488 ecr 0,nop,wscale 10], length 0\n11:28:02.494112 IP 10.50.2.30.3306 > 10.50.1.10.57784: Flags [S.], seq 778362012, ack 2942446735, win 65160, options [mss 1460,sackOK,TS val 790981191 ecr 3244643488,nop,wscale 10], length 0\n11:28:02.494290 IP 10.50.1.10.57784 > 10.50.2.30.3306: Flags [.], ack 1, win 63, options [nop,nop,TS val 3244643488 ecr 790981191], length 0",
+   "banderas": [
+    "S",
+    "S.",
+    "."
+   ],
+   "ok": true
+  },
+  {
+   "id": "ip-neigh",
+   "orden": "ip neigh show dev eth0",
+   "salida": "10.50.1.1 lladdr ca:83:d9:a8:34:a8 REACHABLE",
+   "ok": true
+  },
+  {
+   "id": "drop",
+   "orden": "nc -zv -w 3 10.50.2.30 3306",
+   "regla": "iptables -A FORWARD -p tcp --dport 3306 -j DROP",
+   "salida": "nc: connect to 10.50.2.30 port 3306 (tcp) timed out: Operation now in progress",
+   "segundos": 3.0,
+   "ok": true
+  },
+  {
+   "id": "reject",
+   "orden": "nc -zv -w 3 10.50.2.30 3306",
+   "regla": "iptables -A FORWARD -p tcp --dport 3306 -j REJECT --reject-with tcp-reset",
+   "salida": "nc: connect to 10.50.2.30 port 3306 (tcp) failed: Connection refused",
+   "segundos": 0.0,
+   "contadores": "Chain FORWARD (policy ACCEPT 0 packets, 0 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n    1    60 REJECT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:3306 reject-with tcp-reset",
+   "ok": true
+  },
+  {
+   "id": "sin-reglas",
+   "orden": "nc -zv -w 2 10.50.2.30 3306",
+   "salida": "Connection to 10.50.2.30 3306 port [tcp/mysql] succeeded!",
+   "ok": true
+  },
+  {
+   "id": "tar",
+   "orden": "tar -czf config_backup.tar.gz srv/app/config/",
+   "listar": "tar -tzf config_backup.tar.gz",
+   "salida": "srv/app/config/\nsrv/app/config/app.conf\nsrv/app/config/db.conf",
+   "tipo": "config_backup.tar.gz: gzip compressed data",
+   "ok": true
+  }
+ ]
+}
