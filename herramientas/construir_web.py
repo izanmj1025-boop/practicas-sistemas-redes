@@ -148,6 +148,7 @@ num   pkts bytes target     prot opt in     out     source               destina
 <ul class="nota">
 <li>✔ 23 de 23 respuestas comprobadas en máquina, y comprobadas otra vez de forma automática en cada cambio.</li>
 <li>Errores encontrados y corregidos: <a href="../erratas/">fe de erratas pública</a>.</li>
+<li>¿Primera vez? <a href="como-es-el-supuesto-practico/">Cómo es el supuesto práctico según el BOE</a>: tiempo, penalización y nota mínima.</li>
 <li>Plazo de inscripción al TAI de la convocatoria de 2026: hasta el 29 de diciembre de 2026 (BOE de 26-11-2026).</li>
 </ul>
 
@@ -170,6 +171,54 @@ num   pkts bytes target     prot opt in     out     source               destina
 <p class="nota">Solo saldrá si hay interés suficiente. Si no sale, te lo diré por email y borraré tus datos.</p>
 {boton_lista('tai')}
 <p>Mientras tanto, el <a href="../supuesto-01/">supuesto n.º 1</a> es gratis y completo.</p>
+""")
+
+
+def guia_supuesto():
+    pagina("tai/como-es-el-supuesto-practico/index.html",
+           "Supuesto práctico del TAI 2026: cómo es y cómo prepararlo",
+           "Cómo es el supuesto práctico del TAI según el BOE de 26-11-2026: 20 preguntas, bloques II+III o II+IV, penalización, nota mínima y cómo prepararlo.", """
+<h1>Supuesto práctico del TAI: cómo es y cómo prepararlo</h1>
+<p class="entradilla">Todo lo que sigue sale de las bases oficiales (<a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839">BOE-A-2026-24839</a>, anexo V, ingreso libre), salvo donde decimos que es nuestra opinión. Actualizado el 11-12-2026.</p>
+
+<h2>El examen en cifras</h2>
+<ul>
+<li><strong>Plazas:</strong> 1.103 por ingreso libre, de ellas 183 reservadas a personas con discapacidad igual o superior al 33 %.</li>
+<li><strong>Un solo ejercicio de 120 minutos</strong> con dos partes, las dos obligatorias y eliminatorias.</li>
+<li><strong>Primera parte:</strong> test de hasta 80 preguntas sobre todo el programa, más 5 de reserva.</li>
+<li><strong>Segunda parte, el supuesto práctico:</strong> eliges uno de dos supuestos, uno de los bloques <strong>II y III</strong> (tecnología básica y desarrollo) y otro de los bloques <strong>II y IV</strong> (tecnología básica y sistemas y comunicaciones). Cada uno tiene 20 preguntas, más 5 de reserva. Solo contestas uno: si marcas los dos, o ninguno, la segunda parte no se corrige.</li>
+<li><strong>Penalización:</strong> cada error resta un tercio de un acierto. Las preguntas en blanco no restan.</li>
+<li><strong>Nota:</strong> cada parte va de 0 a 50 y hay que sacar al menos 25 en cada una.</li>
+<li><strong>Plazo de solicitud:</strong> 20 días hábiles desde el 27-11-2026; según las webs de preparación, hasta el 29-12-2026. Compruébalo en la sede del INAP antes de confiarte.</li>
+</ul>
+
+<h2>Tres detalles de las bases que mucha gente pasa por alto</h2>
+<p><strong>1. El supuesto desempata primero.</strong> Si dos personas empatan en la nota total, gana la que tenga más puntuación directa en la segunda parte. Después cuentan los aciertos de la segunda parte y, solo después, los de la primera. Con miles de aspirantes, que dos personas saquen la misma nota es perfectamente posible.</p>
+<p><strong>2. El mínimo tiene un suelo conocido.</strong> La Comisión Permanente de Selección fija cuántos aciertos netos hacen falta para el 25, pero las bases dicen que ese mínimo no puede ser inferior al 30 % de la puntuación directa máxima. En un supuesto de 20 preguntas, eso son al menos 6 aciertos netos (aciertos menos un tercio de los errores). El mínimo real lo fija la Comisión y puede ser bastante más alto: no te prepares para el suelo.</p>
+<p><strong>3. Arriesgar o dejar en blanco es pura cuenta.</strong> Si cada pregunta tiene 4 opciones (las bases no dicen cuántas; nuestro supuesto usa 4) y contestas al azar, ganas de media 1/4 − 3/4 × 1/3 = 0: ni ganas ni pierdes. Si puedes descartar una opción con seguridad, la media pasa a 1/3 − 2/3 × 1/3 = +1/9 de acierto por pregunta. Si descartas dos, +1/3. Por eso, si de verdad puedes eliminar alguna opción, contestar sale a cuenta.</p>
+
+<h2>Qué entra en el supuesto de los bloques II y IV</h2>
+<p>El programa oficial (anexo V, apartado 3) tiene 6 temas en el bloque II y 10 en el bloque IV. Resumidos:</p>
+<ul>
+<li><strong>Bloque II, tecnología básica:</strong> arquitectura de ordenadores, periféricos, estructuras de datos y ficheros, sistemas operativos (Windows, Unix y Linux, móviles), bases de datos relacionales y NoSQL, e inteligencia artificial e inteligencia de negocio.</li>
+<li><strong>Bloque IV, sistemas y comunicaciones:</strong> administración del sistema operativo; bases de datos, almacenamiento, copias de seguridad y virtualización; correo, contenedores y nube; redes de área local; seguridad (criptografía, firma digital, CPD); medios y equipos de comunicaciones; TCP/IP y modelo OSI; Internet y HTTP, HTTPS y TLS; seguridad perimetral y VPN; tipos y dispositivos de redes locales.</li>
+</ul>
+<p><em>Nuestra opinión, no algo oficial:</em> en un supuesto práctico de estos bloques es razonable esperar preguntas aplicadas a un caso, como calcular subredes y máscaras, decidir qué regla de cortafuegos deja pasar un tráfico, interpretar la salida de una orden de Linux o elegir un nivel de RAID o una política de copias. Es lo que hemos trabajado en el supuesto gratuito.</p>
+
+<h2>Cómo prepararlo</h2>
+<ol>
+<li><strong>Decide pronto qué supuesto vas a hacer.</strong> II+III premia a quien programa y conoce SQL y desarrollo web; II+IV, a quien administra sistemas y redes. Prepararte los dos a fondo te quita tiempo para el test.</li>
+<li><strong>Haz supuestos completos con reloj.</strong> 120 minutos para unas 110 preguntas si contestas también las de reserva: algo más de un minuto por pregunta, y el supuesto pide leer un enunciado largo.</li>
+<li><strong>No te quedes en la letra: entiende por qué.</strong> En un supuesto la misma idea aparece con otros números. Si sabes por qué una máscara o una regla es la correcta, la próxima vez no dependes de haber visto la pregunta.</li>
+<li><strong>Cuidado con las soluciones sin comprobar.</strong> Las preguntas de redes y sistemas tienen respuestas que se pueden probar. En nuestro supuesto, cada respuesta se ha comprobado ejecutando órdenes reales, y si aun así encontramos un error lo publicamos en la <a href="../../erratas/">fe de erratas</a>.</li>
+</ol>
+
+<section class="oferta">
+<h2>Empieza por un supuesto de los bloques II y IV gratis</h2>
+<p>20 preguntas y 3 de reserva, con cada solución comprobada en máquina y explicada. Sin registrarte.</p>
+<p><a class="boton" href="../supuesto-01/" data-goatcounter-click="guia-a-supuesto">Hacer el supuesto n.º 1</a></p>
+<p class="nota">¿Te interesan más supuestos así? <a href="../">Mira qué estamos preparando</a>.</p>
+</section>
 """)
 
 
@@ -283,7 +332,7 @@ def descargas():
 
 def main():
     shutil.copy(RAIZ / "herramientas" / "estilos.css", DOCS / "estilos.css")
-    portada(); tai(); fp(); supuesto_paginas(); legales(); erratas(); descargas(); mapa_del_sitio()
+    portada(); tai(); guia_supuesto(); fp(); supuesto_paginas(); legales(); erratas(); descargas(); mapa_del_sitio()
     faltan = [k for k in ("goatcounter", "tally_tai", "tally_fp") if not CONFIG[k]]
     faltan += [k for k in ("responsable", "email") if CONFIG[k].startswith("[")]
     print("Web construida en docs/.", "PENDIENTE antes de publicar: " + ", ".join(faltan) if faltan else "Lista para publicar.")
