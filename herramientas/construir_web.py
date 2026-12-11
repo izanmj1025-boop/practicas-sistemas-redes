@@ -28,6 +28,7 @@ CONFIG = {
     "tally_fp": "https://tally.so/r/Z9doa5",             # URL del formulario de lista de espera FP
     "responsable": "Izan Martínez Jiménez",
     "email": "practicascomprobadas@proton.me",
+    "telegram": "https://t.me/supuestotai_comprobado",
     "search_console": "",      # código de verificación (meta google-site-verification) para el bucle semanal
     # NIF y domicilio (LSSI art. 10): se rellenan el día que haya venta real (decisión de 11-dic-2026)
     "nif": "[NIF]",
@@ -58,6 +59,10 @@ def pagina(ruta, titulo, descripcion, cuerpo):
     raiz = "../" * nivel or "./"
     analitica = (f'<script data-goatcounter="{CONFIG["goatcounter"]}" async src="//gc.zgo.at/count.js"></script>'
                  if CONFIG["goatcounter"] else "<!-- analítica pendiente: falta la URL de GoatCounter -->")
+    # Canal de Telegram propio (decisión de Izan, 11-dic-2026): solo en las páginas del TAI
+    canal = (f'<p>Una pregunta del supuesto, comprobada en máquina, cada lunes, miércoles y viernes en el '
+             f'<a href="{CONFIG["telegram"]}" data-goatcounter-click="canal-telegram">canal de Telegram</a>.</p>\n'
+             if CONFIG.get("telegram") and ruta.startswith("tai/") else "")
     doc = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -84,7 +89,7 @@ def pagina(ruta, titulo, descripcion, cuerpo):
 <footer>
 <p>Material original de elaboración propia. No es material oficial del INAP ni de ningún fabricante, y no promete aprobar nada.
 Contenido con licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>.</p>
-<p><a href="{raiz}aviso-legal/">Aviso legal</a> · <a href="{raiz}privacidad/">Privacidad</a> · Esta web no usa cookies.</p>
+{canal}<p><a href="{raiz}aviso-legal/">Aviso legal</a> · <a href="{raiz}privacidad/">Privacidad</a> · Esta web no usa cookies.</p>
 </footer>
 </body>
 </html>
@@ -301,6 +306,8 @@ def supuesto_paginas():
                        '<p>Estamos preparando más supuestos de los bloques II y IV comprobados igual que este. '
                        'Si quieres que te avisemos cuando salgan, apúntate: solo un email, sin spam, y te das de baja cuando quieras.</p>'
                        '<p><a class="boton" href="../lista/" data-goatcounter-click="soluciones-a-lista">Avisadme del supuesto n.º 2</a></p>'
+                       f'<p>Mientras tanto, subimos una pregunta comprobada cada lunes, miércoles y viernes al '
+                       f'<a href="{CONFIG["telegram"]}" data-goatcounter-click="soluciones-a-telegram">canal de Telegram</a>.</p>'
                        '<p class="nota">¿Has visto un error o una respuesta discutible? Escríbenos y lo comprobamos en máquina: '
                        '<a href="../../erratas/">fe de erratas</a>.</p></section>')
         pagina(ruta, titulo, desc, cuerpo)
