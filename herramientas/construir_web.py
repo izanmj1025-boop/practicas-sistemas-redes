@@ -23,7 +23,7 @@ CONFIG = {
     "goatcounter": "https://practicascomprobadas.goatcounter.com/count",        # p. ej. "https://NOMBRE.goatcounter.com/count"
     "tally_tai": "https://tally.so/r/jeBboY",            # URL del formulario de lista de espera TAI
     "tally_fp": "https://tally.so/r/Z9doa5",             # URL del formulario de lista de espera FP
-    "responsable": "[NOMBRE Y APELLIDOS DEL RESPONSABLE]",
+    "responsable": "Izan Martínez Jiménez",
     "email": "practicascomprobadas@proton.me",
     "search_console": "",      # código de verificación (meta google-site-verification) para el bucle semanal
     # NIF y domicilio (LSSI art. 10): se rellenan el día que haya venta real (decisión de 11-dic-2026)
