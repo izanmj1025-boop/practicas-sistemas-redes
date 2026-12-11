@@ -75,13 +75,13 @@ def boton_lista(oferta):
     url = CONFIG[f"tally_{oferta}"]
     if not url:
         return '<p class="aviso">Formulario pendiente de crear.</p>'
-    return (f'<p><a class="boton" id="alta" href="{url}?oferta={oferta}" '
+    return (f'<p><a class="boton" id="alta" href="{url}?Oferta={oferta}" '
             f'data-goatcounter-click="alta-{oferta}">Apuntarme a la lista de espera</a></p>\n'
             # Pasa a Tally la oferta concreta que se pulsó (p. ej. ?oferta=tai-pack) y el origen (?ref=)
             '<script>(function(){var q=new URLSearchParams(location.search),a=document.getElementById("alta");'
             'var o=q.get("oferta"),r=q.get("ref")||document.referrer;if(!a)return;var u=new URL(a.href);'
-            'if(o){u.searchParams.set("oferta",o);a.dataset.goatcounterClick="alta-"+o;}'
-            'if(r){u.searchParams.set("origen",r.slice(0,80));}a.href=u.toString();})();</script>')
+            'if(o){u.searchParams.set("Oferta",o);a.dataset.goatcounterClick="alta-"+o;}'
+            'if(r){u.searchParams.set("Origen",r.slice(0,80));}a.href=u.toString();})();</script>')
 
 
 # ---------------------------------------------------------------- páginas
