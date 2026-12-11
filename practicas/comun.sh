@@ -99,6 +99,8 @@ limpiar() {
   # Restos de cables a medio crear si un 'preparar' se cortó
   ip -o link show 2>/dev/null | awk -F': ' '{print $2}' | grep -o '^labtmp[0-9]*[ab]' | xargs -r -n1 ip link del 2>/dev/null
   rm -rf "$ESTADO" /etc/netns/"${PREFIJO}"-* /etc/frr/"${PREFIJO}"-* /var/run/frr/"${PREFIJO}"-* 2>/dev/null
+  # Ficheros que una práctica deja fuera de /etc/netns (concesiones DHCP, zonas secundarias...)
+  if declare -F limpiar_extra >/dev/null; then limpiar_extra; fi
   echo "Práctica limpiada: equipos borrados."
 }
 
