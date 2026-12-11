@@ -20,7 +20,7 @@ CONFIG = {
     "sitio": "Prácticas comprobadas",
     "lema": "Redes y sistemas en español, con cada respuesta probada en máquina",
     # Datos que hay que rellenar antes de publicar la web
-    "goatcounter": "",          # p. ej. "https://NOMBRE.goatcounter.com/count"
+    "goatcounter": "https://practicascomprobadas.goatcounter.com/count",        # p. ej. "https://NOMBRE.goatcounter.com/count"
     "tally_tai": "https://tally.so/r/jeBboY",            # URL del formulario de lista de espera TAI
     "tally_fp": "https://tally.so/r/Z9doa5",             # URL del formulario de lista de espera FP
     "responsable": "[NOMBRE Y APELLIDOS DEL RESPONSABLE]",
