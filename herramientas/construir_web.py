@@ -26,6 +26,7 @@ CONFIG = {
     "responsable": "[NOMBRE Y APELLIDOS DEL RESPONSABLE]",
     "email": "practicascomprobadas@proton.me",
     "search_console": "",      # código de verificación (meta google-site-verification) para el bucle semanal
+    # NIF y domicilio (LSSI art. 10): se rellenan el día que haya venta real (decisión de 11-dic-2026)
     "nif": "[NIF]",
     "domicilio": "[DOMICILIO: CALLE, NÚMERO, CÓDIGO POSTAL Y LOCALIDAD]",
 }
@@ -130,22 +131,18 @@ num   pkts bytes target     prot opt in     out     source               destina
 <h2>¿Qué te ayudaría más a preparar el supuesto?</h2>
 <p>Estamos preparando más material. Pulsa el que te interese: así sabemos qué hacer primero. Nada está a la venta todavía.</p>
 <div class="puertas">
-<div class="puerta"><h2>Pack de 10 supuestos</h2><p>200 preguntas de los bloques II y IV, cada respuesta comprobada en máquina, con la salida a la vista y por qué fallan las otras opciones.</p>
-<p class="precio">19 €</p><p><a class="boton" href="lista/?oferta=tai-pack" data-goatcounter-click="lo-quiero-tai-pack">Me interesa</a></p></div>
-<div class="puerta"><h2>Supuestos sueltos</h2><p>Elige solo los temas que te cuestan (cortafuegos, DNS, RAID, SQL...). Un supuesto de 20 preguntas.</p>
-<p class="precio">3 € cada uno</p><p><a class="boton" href="lista/?oferta=tai-suelto" data-goatcounter-click="lo-quiero-tai-suelto">Me interesa</a></p></div>
-<div class="puerta"><h2>Simulador con corrección</h2><p>Haz el supuesto en la web con el reloj del examen y la penalización de −1/3, y ve tu nota y tus fallos al momento.</p>
-<p class="precio">9 € hasta el examen</p><p><a class="boton" href="lista/?oferta=tai-simulador" data-goatcounter-click="lo-quiero-tai-simulador">Me interesa</a></p></div>
-<div class="puerta"><h2>Dudas resueltas por escrito</h2><p>Manda tu duda de los bloques II y IV y recibe la respuesta comprobada en máquina en menos de 48 horas.</p>
-<p class="precio">9 € al mes</p><p><a class="boton" href="lista/?oferta=tai-dudas" data-goatcounter-click="lo-quiero-tai-dudas">Me interesa</a></p></div>
+<div class="puerta"><h2>Pack de 10 supuestos</h2><p>200 preguntas de los bloques II y IV, cada respuesta comprobada en máquina, con la salida a la vista y por qué fallan las otras opciones.</p><p><a class="boton" href="lista/?oferta=tai-pack" data-goatcounter-click="lo-quiero-tai-pack">Me interesa</a></p></div>
+<div class="puerta"><h2>Supuestos sueltos</h2><p>Elige solo los temas que te cuestan (cortafuegos, DNS, RAID, SQL...). Un supuesto de 20 preguntas.</p><p><a class="boton" href="lista/?oferta=tai-suelto" data-goatcounter-click="lo-quiero-tai-suelto">Me interesa</a></p></div>
+<div class="puerta"><h2>Simulador con corrección</h2><p>Haz el supuesto en la web con el reloj del examen y la penalización de −1/3, y ve tu nota y tus fallos al momento.</p><p><a class="boton" href="lista/?oferta=tai-simulador" data-goatcounter-click="lo-quiero-tai-simulador">Me interesa</a></p></div>
+<div class="puerta"><h2>Dudas resueltas por escrito</h2><p>Manda tu duda de los bloques II y IV y recibe la respuesta comprobada en máquina en menos de 48 horas.</p><p><a class="boton" href="lista/?oferta=tai-dudas" data-goatcounter-click="lo-quiero-tai-dudas">Me interesa</a></p></div>
 </div>
-<p class="nota">Los precios son orientativos. En la lista de espera te preguntamos cuánto pagarías tú.</p>
+<p class="nota">En la lista de espera te preguntamos cuánto pagarías tú: así decidimos el precio con datos.</p>
 </section>
 """)
     pagina("tai/lista/index.html", "Lista de espera: pack de supuestos TAI",
            "Apúntate a la lista de espera del pack de supuestos del TAI.", f"""
 <h1>Todavía no está a la venta</h1>
-<p class="entradilla">Lo estamos preparando para que esté listo antes de mediados de enero. Si te apuntas, te aviso por email cuando salga, con un <strong>30 % de descuento</strong> para la lista.</p>
+<p class="entradilla">Lo estamos preparando para que esté listo antes de mediados de enero. Si te apuntas, te aviso por email cuando salga.</p>
 <p class="nota">Solo saldrá si hay interés suficiente. Si no sale, te lo diré por email y borraré tus datos.</p>
 {boton_lista('tai')}
 <p>Mientras tanto, el <a href="../supuesto-01/">supuesto n.º 1</a> es gratis y completo.</p>
@@ -181,14 +178,13 @@ Resultado: 17 de 22 comprobaciones superadas. Nota orientativa: 7.7 / 10</pre>
 <section class="oferta">
 <h2>Pack de 40 prácticas Linux de redes y servicios</h2>
 <ul><li>OSPF, DHCP, DNS, NAT, cortafuegos, servicios y más.</li><li>Todas con autocorrección, solución explicada y errores típicos.</li></ul>
-<p class="precio">12 €</p>
 <p><a class="boton" href="lista/" data-goatcounter-click="lo-quiero-fp">Lo quiero</a></p>
 </section>
 """)
     pagina("fp/lista/index.html", "Lista de espera: pack de prácticas Linux",
            "Apúntate a la lista de espera del pack de prácticas Linux.", f"""
 <h1>Todavía no está a la venta</h1>
-<p class="entradilla">Si te apuntas, te aviso por email cuando salga el pack, con un <strong>30 % de descuento</strong> para la lista.</p>
+<p class="entradilla">Si te apuntas, te aviso por email cuando salga el pack.</p>
 <p class="nota">Solo saldrá si hay interés suficiente. Si no sale, te lo diré por email y borraré tus datos.</p>
 {boton_lista('fp')}
 """)
@@ -216,9 +212,11 @@ def erratas():
 
 
 def legales():
+    extra_lssi = "" if CONFIG["nif"].startswith("[") else (
+        f"<li>NIF: {CONFIG['nif']}</li>\n<li>Domicilio: {CONFIG['domicilio']}</li>\n")
     pagina("privacidad/index.html", "Política de privacidad", "Política de privacidad.", f"""
 <h1>Política de privacidad</h1>
-<p><strong>Responsable:</strong> {CONFIG['responsable']}, NIF {CONFIG['nif']}, {CONFIG['domicilio']}. Contacto: {CONFIG['email']}.</p>
+<p><strong>Responsable:</strong> {CONFIG['responsable']}. Contacto: {CONFIG['email']}.</p>
 <p><strong>Qué datos y para qué.</strong> Solo si te apuntas a una lista de espera: tu email y tus respuestas al formulario. Se usan para avisarte cuando salga el pack y enviarte novedades de esta biblioteca de prácticas. Nada más.</p>
 <p><strong>Base legal.</strong> Tu consentimiento, que das marcando la casilla del formulario (art. 6.1.a del RGPD). Puedes retirarlo cuando quieras.</p>
 <p><strong>Quién más los trata.</strong> El formulario es de Tally BV (Bélgica, UE), que actúa como encargado del tratamiento. No se venden ni se ceden datos a terceros.</p>
@@ -228,12 +226,10 @@ def legales():
 """)
     pagina("aviso-legal/index.html", "Aviso legal", "Aviso legal.", f"""
 <h1>Aviso legal</h1>
-<p>En cumplimiento del artículo 10 de la Ley 34/2002 (LSSI):</p>
+<p>Datos del titular:</p>
 <ul>
 <li>Titular: {CONFIG['responsable']}</li>
-<li>NIF: {CONFIG['nif']}</li>
-<li>Domicilio: {CONFIG['domicilio']}</li>
-<li>Email de contacto: {CONFIG['email']}</li>
+{extra_lssi}<li>Email de contacto: {CONFIG['email']}</li>
 </ul>
 <p>El material es de elaboración propia. Los supuestos usan organismos y datos ficticios y no reproducen exámenes oficiales. Las marcas citadas pertenecen a sus dueños y se mencionan solo como referencia técnica.</p>
 <p>El contenido se ofrece con licencia CC BY-NC-SA 4.0 y los scripts con licencia MIT. Se revisa con cuidado, pero puede contener errores: si encuentras uno, escríbenos y se publicará en la fe de erratas.</p>
@@ -256,7 +252,7 @@ def main():
     shutil.copy(RAIZ / "herramientas" / "estilos.css", DOCS / "estilos.css")
     portada(); tai(); fp(); supuesto_paginas(); legales(); erratas(); descargas()
     faltan = [k for k in ("goatcounter", "tally_tai", "tally_fp") if not CONFIG[k]]
-    faltan += [k for k in ("responsable", "email", "nif", "domicilio") if CONFIG[k].startswith("[")]
+    faltan += [k for k in ("responsable", "email") if CONFIG[k].startswith("[")]
     print("Web construida en docs/.", "PENDIENTE antes de publicar: " + ", ".join(faltan) if faltan else "Lista para publicar.")
 
 
