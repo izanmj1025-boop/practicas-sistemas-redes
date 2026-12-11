@@ -286,10 +286,10 @@ def docker(pagina):
 {bloque("exec", "logs")}
 
 <h2>4. Parar: <code>docker stop</code> frente a <code>docker kill</code></h2>
-<p>Es la pregunta con más trampa. <strong><code>docker stop</code></strong> manda SIGTERM, la señal de «termina bien», y espera (10 s por defecto, <code>-t</code> para cambiarlo); si el proceso no ha terminado, manda SIGKILL. <strong><code>docker kill</code></strong> manda SIGKILL directamente: el proceso muere al instante, sin cerrar nada. Por eso, si te piden interrumpir un contenedor <em>inmediatamente</em>, la respuesta es <code>kill</code>. Lo hemos medido:</p>
+<p>Es la pregunta con más trampa. <strong><code>docker stop</code></strong> manda SIGTERM, la señal de «termina bien» (la imagen puede cambiarla con la instrucción STOPSIGNAL), y espera (10 s por defecto, <code>-t</code> para cambiarlo); si el proceso no ha terminado, manda SIGKILL. <strong><code>docker kill</code></strong> manda SIGKILL directamente: el proceso muere al instante, sin cerrar nada. Por eso, si te piden interrumpir un contenedor <em>inmediatamente</em>, la respuesta es <code>kill</code>. Lo hemos medido:</p>
 <table><thead><tr><th>Orden</th><th>Contenedor</th><th>Tiempo</th><th>Código de salida</th></tr></thead><tbody>
-<tr><td><code>{e["stop"]["orden"]}</code></td><td>nginx (atiende SIGTERM)</td><td>{e["stop"]["segundos"]} s</td><td>{e["stop"]["codigo"]}</td></tr>
-<tr><td><code>{e["stop-ignora-term"]["orden"]}</code></td><td>proceso que ignora SIGTERM</td><td>{e["stop-ignora-term"]["segundos"]} s</td><td>{e["stop-ignora-term"]["codigo"]}</td></tr>
+<tr><td><code>{e["stop"]["orden"]}</code></td><td>nginx (termina limpio)</td><td>{e["stop"]["segundos"]} s</td><td>{e["stop"]["codigo"]}</td></tr>
+<tr><td><code>{e["stop-ignora-term"]["orden"]}</code></td><td>busybox con un proceso que ignora SIGTERM</td><td>{e["stop-ignora-term"]["segundos"]} s</td><td>{e["stop-ignora-term"]["codigo"]}</td></tr>
 <tr><td><code>{e["kill"]["orden"]}</code></td><td>el mismo proceso</td><td>{e["kill"]["segundos"]} s</td><td>{e["kill"]["codigo"]}</td></tr>
 </tbody></table>
 <p>El código 137 es 128 + 9: el proceso murió por la señal 9 (SIGKILL). Un 0 indica que terminó por su cuenta. <code>docker ps -a</code> enseña también los contenedores parados con ese código:</p>

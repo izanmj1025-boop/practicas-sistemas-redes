@@ -151,7 +151,7 @@ num   pkts bytes target     prot opt in     out     source               destina
 <li>✔ 23 de 23 respuestas comprobadas en máquina, y comprobadas otra vez de forma automática en cada cambio.</li>
 <li>Errores encontrados y corregidos: <a href="../erratas/">fe de erratas pública</a>.</li>
 <li>¿Primera vez? <a href="como-es-el-supuesto-practico/">Cómo es el supuesto práctico según el BOE</a>: tiempo, penalización y nota mínima.</li>
-<li>Guías comprobadas de lo que más cae: <a href="subnetting-ejercicios-resueltos/">subnetting</a>, <a href="comandos-linux-red/">órdenes de Linux de red</a> y <a href="puertos-y-protocolos-seguros/">puertos y TLS</a>.</li>
+<li>Guías comprobadas de lo que más cae: <a href="subnetting-ejercicios-resueltos/">subnetting</a>, <a href="comandos-linux-red/">órdenes de Linux de red</a> y <a href="puertos-y-protocolos-seguros/">puertos y TLS</a> y <a href="comandos-docker/">Docker</a>.</li>
 <li>Plazo de inscripción al TAI de la convocatoria de 2026: hasta el 29 de diciembre de 2026 (BOE de 26-11-2026).</li>
 </ul>
 
@@ -228,6 +228,7 @@ def guia_supuesto():
 <li><a href="../subnetting-ejercicios-resueltos/">Subnetting: 8 ejercicios resueltos y comprobados</a></li>
 <li><a href="../comandos-linux-red/">Órdenes de Linux de red que caen en el supuesto</a></li>
 <li><a href="../puertos-y-protocolos-seguros/">Puertos y protocolos seguros: tabla comprobada</a></li>
+<li><a href="../comandos-docker/">Órdenes de Docker: stop, kill, rm y volúmenes</a></li>
 </ul>
 """)
 

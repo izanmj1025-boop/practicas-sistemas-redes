@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comandos Docker para el supuesto del TAI, comprobados · Prácticas comprobadas</title>
+<meta name="description" content="docker pull, run, ps, exec, logs, stop frente a kill, rm frente a rmi y volúmenes: las órdenes de Docker que caen en el supuesto TAI bloque IV, con salida real.">
+<link rel="canonical" href="https://izanmj1025-boop.github.io/practicas-sistemas-redes/tai/comandos-docker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Prácticas comprobadas">
+<meta property="og:title" content="Comandos Docker para el supuesto del TAI, comprobados">
+<meta property="og:description" content="docker pull, run, ps, exec, logs, stop frente a kill, rm frente a rmi y volúmenes: las órdenes de Docker que caen en el supuesto TAI bloque IV, con salida real.">
+<meta property="og:url" content="https://izanmj1025-boop.github.io/practicas-sistemas-redes/tai/comandos-docker/">
+<link rel="stylesheet" href="../../estilos.css">
+<script data-goatcounter="https://practicascomprobadas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header><a class="marca" href="../../">Prácticas comprobadas</a>
+<nav><a href="../../tai/">Opositores TAI</a><a href="../../fp/">SMR y ASIR</a></nav></header>
+<main>
+
+<h1>Órdenes de Docker para el supuesto del TAI: stop, kill, rm y volúmenes</h1>
+<p class="entradilla">Revisado el 11-12-2026. Todo lo que ves se ha ejecutado en una máquina limpia de GitHub Actions con Docker 28.0.4; las salidas son reales, solo recortadas, y se vuelven a comprobar de forma automática en cada cambio.</p>
+
+<h2>Por qué esta página</h2>
+<p>En el supuesto II+IV del examen de mayo de 2026 hubo 3 preguntas seguidas de Docker: descargar una imagen, parar un contenedor de inmediato y borrarlo. Docker o Kubernetes salieron en 3 de los 4 supuestos II+IV que hemos revisado según las transcripciones publicadas (<a href="https://forjatic.es/testic-2/tai-ingreso-libre-oep-2019-segundo-ejercicio-bloque-iv/" rel="nofollow">2019</a>, <a href="https://oposicionesgratis.com/temario/tai/examenes/2023-libre-supuesto-2" rel="nofollow">2023</a>, <a href="https://forjatic.es/testic-2/tai-ingreso-libre-oep-2024-segundo-ejercicio-bloque-iv/" rel="nofollow">2024</a>, <a href="https://oposicionesgratis.com/temario/tai/examenes/2026-libre-A-supuesto-2" rel="nofollow">2026</a>). Las opciones mezclan órdenes que existen y hacen otra cosa (<code>stop</code> y <code>kill</code>, <code>rm</code> y <code>rmi</code>), así que hay que saber la diferencia exacta.</p>
+
+<h2>1. Descargar una imagen: <code>docker pull</code></h2>
+<p><code>docker pull nombre:etiqueta</code> baja la imagen del registro (Docker Hub si no se dice otro) sin arrancar nada. Si no pones etiqueta, usa <code>latest</code>. <code>docker images</code> lista las que tienes en local.</p>
+<pre><code>$ docker pull nginx:alpine
+Digest: sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
+Status: Downloaded newer image for nginx:alpine
+docker.io/library/nginx:alpine
+$ docker images nginx:alpine
+REPOSITORY   TAG       SIZE
+nginx        alpine    69MB</code></pre>
+
+<h2>2. Arrancar un contenedor y ver los que están en marcha</h2>
+<p><code>-d</code> lo deja en segundo plano, <code>--name</code> le pone nombre y <code>-p 8080:80</code> publica el puerto 80 del contenedor en el 8080 de la máquina (primero el de fuera, luego el de dentro). <code>docker ps</code> muestra solo los que están en marcha.</p>
+<pre><code>$ docker run -d --name web -p 8080:80 nginx:alpine
+bcd9878e8144…  (identificador del contenedor, recortado)
+$ docker ps
+NAMES     IMAGE          STATUS         PORTS
+web       nginx:alpine   Up 2 seconds   0.0.0.0:8080-&gt;80/tcp, [::]:8080-&gt;80/tcp
+$ curl -s -o /dev/null -w &#x27;%{http_code}&#x27; http://127.0.0.1:8080/
+200</code></pre>
+
+<h2>3. Entrar o mirar dentro: <code>docker exec</code> y <code>docker logs</code></h2>
+<p><code>docker exec</code> ejecuta una orden dentro de un contenedor que ya está en marcha (con <code>-it ... sh</code> te da una consola). <code>docker logs</code> enseña lo que el proceso escribe por su salida; aquí, la petición que acabamos de hacer.</p>
+<pre><code>$ docker exec web head -n 1 /etc/os-release
+NAME=&quot;Alpine Linux&quot;
+$ docker logs --tail 1 web
+172.17.0.1 - - [11/Dec/2026:11:42:44 +0000] &quot;GET / HTTP/1.1&quot; 200 896 &quot;-&quot; &quot;curl/8.5.0&quot; &quot;-&quot;</code></pre>
+
+<h2>4. Parar: <code>docker stop</code> frente a <code>docker kill</code></h2>
+<p>Es la pregunta con más trampa. <strong><code>docker stop</code></strong> manda SIGTERM, la señal de «termina bien» (la imagen puede cambiarla con la instrucción STOPSIGNAL), y espera (10 s por defecto, <code>-t</code> para cambiarlo); si el proceso no ha terminado, manda SIGKILL. <strong><code>docker kill</code></strong> manda SIGKILL directamente: el proceso muere al instante, sin cerrar nada. Por eso, si te piden interrumpir un contenedor <em>inmediatamente</em>, la respuesta es <code>kill</code>. Lo hemos medido:</p>
+<table><thead><tr><th>Orden</th><th>Contenedor</th><th>Tiempo</th><th>Código de salida</th></tr></thead><tbody>
+<tr><td><code>docker stop web</code></td><td>nginx (termina limpio)</td><td>0.1 s</td><td>0</td></tr>
+<tr><td><code>docker stop -t 3 lento</code></td><td>busybox con un proceso que ignora SIGTERM</td><td>3.1 s</td><td>137</td></tr>
+<tr><td><code>docker kill lento</code></td><td>el mismo proceso</td><td>0.1 s</td><td>137</td></tr>
+</tbody></table>
+<p>El código 137 es 128 + 9: el proceso murió por la señal 9 (SIGKILL). Un 0 indica que terminó por su cuenta. <code>docker ps -a</code> enseña también los contenedores parados con ese código:</p>
+<pre><code>$ docker ps -a
+NAMES     STATUS
+lento     Exited (137) Less than a second ago
+web       Exited (0) 5 seconds ago</code></pre>
+
+<h2>5. Borrar: <code>docker rm</code> (contenedores) y <code>docker rmi</code> (imágenes)</h2>
+<p><code>docker rm</code> borra contenedores y <code>docker rmi</code>, imágenes. Un contenedor en marcha no se puede borrar sin pararlo antes o sin <code>-f</code>:</p>
+<pre><code>$ docker rm web
+Error response from daemon: cannot remove container &quot;/web&quot;: container is running: stop the container before removing or force remove</code></pre>
+<p>Con los contenedores ya parados, <code>docker rm</code> funciona, y después ya se puede borrar la imagen:</p>
+<pre><code>$ docker rm web lento
+web
+lento
+$ docker rmi nginx:alpine
+Untagged: nginx:alpine
+Untagged: nginx@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb</code></pre>
+
+<h2>6. Los datos que deben sobrevivir van en un volumen</h2>
+<p>Lo que un contenedor escribe dentro de sí desaparece al borrarlo. Lo que escribe en un volumen (<code>-v nombre:/ruta</code>) se queda. Aquí un contenedor escribe una nota y se borra solo (<code>--rm</code>); otro contenedor nuevo la lee:</p>
+<pre><code>$ docker run --rm -v datos:/datos busybox:latest cat /datos/nota.txt
+copia del lunes</code></pre>
+
+<h2>Resumen para el examen</h2>
+<ul>
+<li><code>pull</code> descarga imágenes; <code>run</code> crea y arranca un contenedor; <code>start</code> arranca uno que ya existe.</li>
+<li><code>stop</code> = SIGTERM, espera y luego SIGKILL; <code>kill</code> = SIGKILL inmediato (código 137).</li>
+<li><code>rm</code> borra contenedores (no en marcha, salvo <code>-f</code>); <code>rmi</code> borra imágenes.</li>
+<li><code>ps</code> solo enseña los que están en marcha; <code>ps -a</code>, todos.</li>
+<li><code>-p fuera:dentro</code> publica puertos; <code>-v volumen:/ruta</code> guarda datos fuera del contenedor.</li>
+</ul>
+
+<section class="oferta">
+<h2>Ponlo a prueba en un supuesto completo, gratis</h2>
+<p>El supuesto n.º 1 de los bloques II y IV tiene 20 preguntas y 3 de reserva, con cada solución comprobada en máquina y explicada. Sin registrarte.</p>
+<p><a class="boton" href="../supuesto-01/" data-goatcounter-click="guia-docker-a-supuesto">Hacer el supuesto n.º 1</a></p>
+<p class="nota">¿Quieres que te avisemos cuando salgan más supuestos comprobados? <a href="../lista/" data-goatcounter-click="guia-docker-a-lista">Apúntate a la lista de espera</a> (solo un email, sin spam y te das de baja cuando quieras).</p>
+</section>
+<h2>Otras guías del supuesto</h2>
+<ul><li><a href="../../tai/subnetting-ejercicios-resueltos/">Subnetting para el supuesto del TAI: 8 ejercicios resueltos</a></li><li><a href="../../tai/comandos-linux-red/">Órdenes de Linux de red que caen en el supuesto</a></li><li><a href="../../tai/puertos-y-protocolos-seguros/">Puertos y protocolos seguros: tabla comprobada</a></li><li><a href="../como-es-el-supuesto-practico/">Cómo es el supuesto práctico según el BOE</a></li></ul>
+
+
+</main>
+<footer>
+<p>Material original de elaboración propia. No es material oficial del INAP ni de ningún fabricante, y no promete aprobar nada.
+Contenido con licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>.</p>
+<p><a href="../../aviso-legal/">Aviso legal</a> · <a href="../../privacidad/">Privacidad</a> · Esta web no usa cookies.</p>
+</footer>
+</body>
+</html>
