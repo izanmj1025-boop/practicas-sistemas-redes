@@ -20,14 +20,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        practica: [01-rutas-estaticas, 02-vlan, 03-ospf]
+        practica: [01-rutas-estaticas, 02-vlan, 03-ospf, 04-dhcp, 05-dns]
     steps:
       - uses: actions/checkout@v4
       - name: Instalar dependencias sin arrancar servicios
         run: |
           echo 'exit 101' | sudo tee /usr/sbin/policy-rc.d >/dev/null && sudo chmod +x /usr/sbin/policy-rc.d
           sudo apt-get update -qq
-          sudo apt-get install -y -qq iproute2 iputils-ping tcpdump frr isc-dhcp-server isc-dhcp-client bind9 bind9-dnsutils iptables
+          sudo apt-get install -y -qq iproute2 iputils-ping tcpdump frr isc-dhcp-server isc-dhcp-client isc-dhcp-relay bind9 bind9-dnsutils iptables
           sudo modprobe 8021q || true
       - name: Probar ${{ matrix.practica }} (negativa, positiva, errores típicos e idempotencia)
         run: sudo python3 herramientas/probar_solucion.py practicas/${{ matrix.practica }}
